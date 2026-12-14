@@ -143,3 +143,19 @@
 - **Decision & justification:** Unresolved (not student's call) — just found; how to handle the local thresholds is the student's next decision.
 - **Concepts explained:** —
 - **TODO:** Component tests (`SearchBar`, `WeatherCard`) are still missing, and Feature 8 names them explicitly.
+
+## 2026-12-15 — useWeatherSearch tests
+
+- **Did:** Student wrote `src/hooks/useWeatherSearch.test.ts` (5 tests, commit 35c57a2): `vi.mock('../api/weather')` with `vi.mocked(...).mockResolvedValue`, `renderHook` + `act` + `waitFor`. Covered: idle at start; `loading → success`, the result stored with the chosen units, `fetchWeather` called with an `AbortSignal`; an API error message surfaced; a `TypeError` turned into a readable network message; the previous request's signal aborted on a new search. Hook coverage: 94.44% statements. Overall (excluding the still-empty `SearchBar.test.tsx`): statements 84.61%, branches 68.75%, functions 81.48%, lines 87% — the repo's thresholds now pass.
+- **Options considered:** Follows the testing-strategy entry (module-level `vi.mock` for the hook).
+- **Decision & justification:** Follows the logged strategy.
+- **Concepts explained:** —
+- **TODO:** Commit 35c57a2 has the same message as 77408b3 ("test: add weather api tests") but contains the hook tests. Component tests (`SearchBar`, `WeatherCard`) still missing. Oxlint `max-lines-per-function` warnings in three test files.
+
+## 2026-12-15 — SearchBar tests
+
+- **Did:** Student wrote `src/components/SearchBar/SearchBar.test.tsx` (3 tests, RTL + `userEvent`, role-based queries): calls `onSearch` with the trimmed city and the selected units; submits on Enter with the default `metric`; no call on empty input. Overall: 28/28 tests, statements 90.59%, branches 72.91%, functions 92.59%, lines 93%. The 35c57a2 message was fixed with `--amend` (now acea664). Coverage thresholds in `vite.config.ts` left unchanged.
+- **Options considered:** Follows the testing-strategy entry (user-visible behavior via RTL + `userEvent`).
+- **Decision & justification:** Follows the logged strategy.
+- **Concepts explained:** —
+- **TODO:** `WeatherCard` tests. Features not started: F4 saved list UI, F6 per-item refetch effect, F7 Error Boundary; deploy and PR.
