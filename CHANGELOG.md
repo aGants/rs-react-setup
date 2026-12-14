@@ -39,3 +39,51 @@
 - **Decision & justification:** Effect in each list item — "requests for different cities don't interfere with each other, removing an item cancels its request in cleanup, and a double click on Refresh doesn't start a second request: the effect only fires on the transition to `loading`, and the button is disabled while loading."
 - **Concepts explained:** —
 - **TODO:** Custom-hook boundary and test strategy are still Unresolved (not reached).
+
+## 2026-12-14 — Open-Meteo API client
+
+- **Did:** Student wrote `src/api/weather.ts` (commit f5b9b40): `geocode(city, signal?)` → `Place` and `fetchWeather(lat, lon, units, signal?)` → `Weather`. Both accept an `AbortSignal`, throw readable errors (`SERVICE_ERROR` on non-OK responses, `City "…" not found.`), and type the raw responses explicitly. Imperial units are requested via `temperature_unit=fahrenheit`. Lint, `tsc --noEmit`, and format pass for this file.
+- **Options considered:** Follows the component-sketch decision ("API functions throw errors with readable text; the effect catches them"). Open-Meteo is the API suggested in docs/TASK.md.
+- **Decision & justification:** Implements the logged error-handling plan; no new design choice.
+- **Concepts explained:** —
+- **TODO:** In imperial mode, `Weather.tempC` will hold a Fahrenheit value; the student has not yet said how the field name and the value should line up. No tests or network mocking yet (testing strategy is still Unresolved).
+
+## 2026-12-14 — useLocalStorage hook
+
+- **Did:** Student wrote `src/hooks/useLocalStorage.ts` (commit 0b778e3): a generic `useState`-based hook that lazily reads and parses the stored value (falls back to `initialValue` on missing or invalid JSON) and writes it back in an effect on `[key, value]`.
+- **Options considered:** The custom-hook boundary (extract into a hook vs keep inline; how persistence combines with the `useReducer` collection) was not discussed before this commit. Reading: docs/hooks.md → Custom Hooks.
+- **Decision & justification:** Unresolved (not student's call yet): the code came before the decision discussion; the student is being asked for the choice and justification now.
+- **Concepts explained:** —
+- **TODO:** The hook returns a `useState` pair, while the saved list is managed by `useReducer`; how the two connect is open. The untracked `src/components/SearchBar/SearchBar.tsx` is empty and fails `pnpm lint` (`unicorn/no-empty-file`). The `ban-ts-comment` rule is still not in `.oxlintrc.json`.
+
+## 2026-12-14 — Sprint planning before the deadline
+
+- **Did:** Decision only. The student joined the course today; the deadline is 23:59 local time (planning started at 22:53). The student chose to submit whatever is finished by then.
+- **Options considered:** Order of the remaining work (F2–F8, deploy) and whether to write tests. Criteria: points per minute, what is already decided or written, dependencies between features, the deploy and coverage penalties, what the student can defend at review. Reading: docs/TASK.md → Functional Requirements, Penalties.
+- **Decision & justification:** Declined by student — no order set ("I'll go as it goes"). Tests (F8) skipped on purpose; no reason given beyond the time limit. Testing strategy: Declined by student.
+- **Concepts explained:** —
+- **TODO:** F8 not planned, so coverage will be below the thresholds. Deploy not yet decided.
+
+## 2026-12-14 — useLocalStorage hook (custom-hook boundary)
+
+- **Did:** Student wrote `src/hooks/useLocalStorage.ts`: a generic `useLocalStorage(key, initialValue)` that returns `[value, setValue]` like `useState`. It reads lazily with a `try/catch` fallback to `initialValue` and writes in a `useEffect`. Planned wiring: in `App`, `useReducer` takes its initial state from the hook, and a `useEffect` on `locations` writes the list back.
+- **Options considered:** A generic `useLocalStorage` vs a domain wrapper (`useSavedLocations`) vs persistence inline in `App`. Criteria: reuse, testing in isolation, what the task asks for. Reading: docs/hooks.md → Custom Hooks.
+- **Decision & justification:** Generic `useLocalStorage`: "the hook knows nothing about locations, so it can be reused (e.g. for units) and tested separately with `renderHook`; `useSavedLocations` would be an extra wrapper for one place, and the task asks for `useLocalStorage` directly." Student's own edge case: after a reload in the middle of a request, an item is restored with `status: 'loading'`; when it mounts, its effect sees `loading` and refetches, then the usual `fetchSuccess` / `fetchError` path runs.
+- **Concepts explained:** —
+- **TODO:** The review questions (why write in an effect rather than in the setter; what the user sees with broken JSON in storage) were skipped for time. Hook tests not planned (see the sprint entry).
+
+## 2026-12-14 — SearchBar component
+
+- **Did:** Student wrote `src/components/SearchBar/SearchBar.tsx` (commit 120e95b): a controlled `city` input and a `units` select (`metric` / `imperial`), both with `useState`; on submit it calls `preventDefault`, trims the input, ignores an empty value, and calls `onSearch(city, units)`. Together with commit 0b778e3 (`useLocalStorage`).
+- **Options considered:** Implements the component plan from the first entry; no new options.
+- **Decision & justification:** Follows the logged plan: SearchBar only holds the input state and passes `city, units` up through `onSearch`; the fetch lives in `App`.
+- **Concepts explained:** `onSubmit` with `preventDefault()` is event handling, not direct DOM manipulation.
+- **TODO:** `e.target.value as Units` is a cast: be ready to explain why it is safe here (the options only offer the two values). Search-effect cleanup (Paris → London race) not answered yet.
+
+## 2026-12-14 — Search effect in App: trigger and cleanup
+
+- **Did:** Decision only; no code yet.
+- **Options considered:** What the search effect depends on and how stale responses are dropped. Criteria: re-running on every submit (including the same city); no stale result after a fast second search; no state updates after unmount. Reading: docs/hooks.md → Basic Hooks (`useEffect`, cleanup).
+- **Decision & justification:** The effect depends on a `query` object in state: "each submit stores a new object, so even for the same city the reference is new and the effect re-runs." Cleanup: "on a new query the old effect's cleanup runs first and aborts the Paris request; I ignore `AbortError` in `catch`, so Paris never reaches state."
+- **Concepts explained:** —
+- **TODO:** Check `signal.aborted` before setting state too: a response that has already resolved is not rejected by `abort()`.
