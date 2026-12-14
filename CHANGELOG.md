@@ -135,3 +135,11 @@
 - **Decision & justification:** Follows the logged strategy.
 - **Concepts explained:** —
 - **TODO:** No metric-case assertion (that `fahrenheit` is absent). Oxlint `max-lines-per-function` warning in this file too. Statements still below 80%: `useWeatherSearch`, `SearchBar`, `WeatherCard` remain.
+
+## 2026-12-15 — Note: task spec updated upstream
+
+- **Did:** Compared the local `docs/TASK.md` with the current upstream spec (rolling-scopes-school/tasks, commits #2044 and #2047, 2026-12-13/14). Upstream removed the "≥80% statement coverage" line from Feature 8 and the coverage penalties. Feature 8 still requires Vitest + RTL tests for components, the custom hook, and the reducer, with all external calls mocked. The repo's `vite.config.ts` thresholds (statements 80) and the CI step `pnpm coverage` are unchanged, so CI fails while statements stay below 80% (currently 64.95%).
+- **Options considered:** —
+- **Decision & justification:** Unresolved (not student's call) — just found; how to handle the local thresholds is the student's next decision.
+- **Concepts explained:** —
+- **TODO:** Component tests (`SearchBar`, `WeatherCard`) are still missing, and Feature 8 names them explicitly.
