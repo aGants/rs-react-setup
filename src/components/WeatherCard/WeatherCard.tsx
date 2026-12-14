@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import type { Status, SearchResult } from '../../types';
+import type { Status, SearchResult } from '@/types';
 
 type Props = {
   status: Status;

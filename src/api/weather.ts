@@ -1,4 +1,4 @@
-import type { Units, Weather, Place } from '../types';
+import type { Units, Weather, Place } from '@/types';
 
 type GeocodingResponse = {
   results?: { name: string; latitude: number; longitude: number; country: string }[];

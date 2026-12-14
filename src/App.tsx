@@ -3,10 +3,10 @@ import { useEffect, useReducer } from 'react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 import { locationsReducer } from './state/locationsReducer';
-import type { SavedLocation } from './types';
+import type { SavedLocation, SearchResult } from '@/types';
 
 import SearchBar from './components/SearchBar';
-import WeatherCard, { type SearchResult } from './components/WeatherCard';
+import WeatherCard from './components/WeatherCard';
 
 export const App = () => {
   const { status, result, error, search } = useWeatherSearch();

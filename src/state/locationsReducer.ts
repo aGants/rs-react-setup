@@ -1,4 +1,4 @@
-import type { SavedLocation, Weather } from '../types';
+import type { SavedLocation, Weather } from '@/types';
 
 export type LocationsAction =
   | { type: 'add'; location: SavedLocation }
