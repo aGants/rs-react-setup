@@ -199,3 +199,11 @@
 - **Decision & justification:** Student's self-assessment: F1 5, F2 10, F3 15, F4 3/15, F5 5/10, F6 5/10, F7 0/15, F8 20 — total 63/100; no penalties marked.
 - **Concepts explained:** —
 - **TODO:** Push the lint-fix commit, open the PR into `functional-components`, submit the PR link for cross-check, do not merge.
+
+## 2026-12-15 — PR opened
+
+- **Did:** PR https://github.com/aGants/rs-react-setup/pull/1 ("Functional components") opened from `functional-components_aGants` into `functional-components`; the CI `check` job and the Vercel checks pass. The description follows the course template: task link, screenshot, deploy https://agants-functional-components.vercel.app/ (renamed from rs-react-setup-ten.vercel.app to match the course naming scheme), dates, self-assessment 63/100.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** —
+- **TODO:** Submit the PR link for cross-check in the RS School app; do not merge the PR.
