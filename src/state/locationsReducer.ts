@@ -12,8 +12,16 @@ export const locationsReducer = (
   action: LocationsAction,
 ): SavedLocation[] => {
   switch (action.type) {
-    case 'add':
-      return [...state, action.location];
+    case 'add': {
+      const isDuplicate = state.some(
+        (loc) =>
+          loc.latitude === action.location.latitude &&
+          loc.longitude === action.location.longitude &&
+          loc.units === action.location.units,
+      );
+
+      return isDuplicate ? state : [...state, action.location];
+    }
 
     case 'remove':
       return state.filter((loc) => loc.id !== action.id);
