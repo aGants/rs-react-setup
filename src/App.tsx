@@ -1,3 +1,4 @@
+import './App.css';
 import { useEffect, useReducer } from 'react';
 
 import { useLocalStorage } from './hooks/useLocalStorage';
