@@ -87,3 +87,35 @@
 - **Decision & justification:** The effect depends on a `query` object in state: "each submit stores a new object, so even for the same city the reference is new and the effect re-runs." Cleanup: "on a new query the old effect's cleanup runs first and aborts the Paris request; I ignore `AbortError` in `catch`, so Paris never reaches state."
 - **Concepts explained:** —
 - **TODO:** Check `signal.aborted` before setting state too: a response that has already resolved is not rejected by `abort()`.
+
+## 2026-12-14 — Search wired into App (useWeatherSearch + WeatherCard)
+
+- **Did:** Commit a8e6f96. The student moved the search effect from `App` into a custom hook `src/hooks/useWeatherSearch.ts`: `query` state, an effect on `[query]` with an `AbortController` (cleanup aborts), a `signal.aborted` check before setting state in both the success and the error path, and `getErrorMessage` (a `TypeError` becomes a network message). `WeatherCard` renders idle / loading (`<output>`) / error (`role="alert"`) / result with a Save button. `App` keeps the saved list in `useReducer` (initial value from `useLocalStorage`; an effect writes `locations` back), and `handleSave` dispatches `add` with `status: 'success'`. `pnpm lint` and `tsc` pass.
+- **Options considered:** Earlier plan: the search effect lives in `App`. Implemented: extracted into a custom hook. The options and criteria for this change were not discussed before the code was written.
+- **Decision & justification:** Extract into `useWeatherSearch` (justification given after the code was written): "search is separate logic, and in a hook it can be tested on its own; App should keep only the markup. Also, with the search inside, App got very long."
+- **Concepts explained:** —
+- **TODO:** `useWeatherSearch` imports the `SearchResult` type from a component (hook → component dependency). A double Save adds the same city twice (open reducer question from earlier).
+
+## 2026-12-14 — Testing strategy (revisited)
+
+- **Did:** Decision only. The student changed the earlier sprint decision to skip tests: the deadline turned out to be 2026-12-15 00:58, not 23:59. Commit 5512b9f (not discussed beforehand) added the `@/*` path alias via `tsconfig.json` `paths` and `vite-tsconfig-paths`.
+- **Options considered:** What to test first (reducer, `useLocalStorage`, `SearchBar`, `WeatherCard`, `useWeatherSearch` / `App`) and how to keep the network out (`vi.mock` of the API module, `vi.spyOn` / stub of `fetch`, MSW). Criteria: coverage per test, setup time, user-visible behavior vs implementation detail. Reading: docs/README.md → Vitest / RTL links.
+- **Decision & justification:** Order: reducer → `useLocalStorage` → API → search hook → components. "The reducer first: it is a pure function, tested without rendering or mocks, gives a lot of coverage in a couple of minutes, and all the list logic rests on it." Network, by level: "in the API tests I replace global `fetch` with `vi.stubGlobal` to check that the functions build the URL and parse the response and errors correctly; in the hook and App tests I mock the whole API module with `vi.mock` — they don't care how `fetch` works, only what the API returned. I skipped MSW: for two endpoints it is extra setup."
+- **Concepts explained:** —
+- **TODO:** Path alias: no reason given yet. Coverage bar: ≥80% statements.
+
+## 2026-12-14 — Reducer: ignore duplicate `add`
+
+- **Did:** The student changed `add` in `src/state/locationsReducer.ts`: if a location with the same `latitude`, `longitude` and `units` is already saved, the state is returned unchanged.
+- **Options considered:** Closes the open review question "duplicate `add` for the same city". The duplicate key is either the place alone or the place plus units.
+- **Decision & justification:** Place + units: "per the task, units are stored per location and chosen at search time, so Paris in °C and Paris in °F are two different saved entries with different temperatures. A duplicate is when both the city and the units match; then there's no point adding it a second time."
+- **Concepts explained:** —
+- **TODO:** Cover the duplicate case in the reducer tests.
+
+## 2026-12-14 — Reducer tests
+
+- **Did:** Student wrote `src/state/locationsReducer.test.ts` (9 tests) and shared fixtures in `src/test/fixtures.ts`. Covered: add, duplicate add ignored, same city with other units added, remove, `fetchStart` → loading and clears the old error, `fetchSuccess`, `fetchError`, unknown id ignored, previous state not mutated. Reducer coverage: 100% statements, 87.5% branches. Overall: 49.57% statements (first run).
+- **Options considered:** Follows the testing-strategy entry (reducer first, no rendering or mocks).
+- **Decision & justification:** Follows the logged strategy.
+- **Concepts explained:** —
+- **TODO:** Oxlint warns `max-lines-per-function` (57 > 50) for the `describe` callback. Next per the strategy: `useLocalStorage`, then the API.
