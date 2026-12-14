@@ -1,20 +1,52 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
-export function App() {
+import { useEffect, useReducer } from 'react';
+
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { locationsReducer } from './state/locationsReducer';
+import type { SavedLocation } from './types';
+
+import SearchBar from './components/SearchBar';
+import WeatherCard, { type SearchResult } from './components/WeatherCard';
+
+export const App = () => {
+  const { status, result, error, search } = useWeatherSearch();
+
+  const [storedLocations, setStoredLocations] = useLocalStorage<SavedLocation[]>(
+    'saved-locations',
+    [],
+  );
+  const [locations, dispatch] = useReducer(locationsReducer, storedLocations);
+
+  useEffect(() => {
+    setStoredLocations(locations);
+  }, [locations, setStoredLocations]);
+
+  const handleSave = ({ place, units, weather }: SearchResult) => {
+    dispatch({
+      type: 'add',
+      location: {
+        id: crypto.randomUUID(),
+        name: place.name,
+        latitude: place.latitude,
+        longitude: place.longitude,
+        units,
+        weather,
+        status: 'success',
+      },
+    });
+  };
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className="app">
+      <h1>Weather Dashboard</h1>
+
+      <section className="search">
+        <SearchBar onSearch={search} />
+      </section>
+
+      <section className="results">
+        <WeatherCard status={status} result={result} error={error} onSave={handleSave} />
+      </section>
     </main>
   );
-}
+};
