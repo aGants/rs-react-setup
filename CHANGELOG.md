@@ -119,3 +119,11 @@
 - **Decision & justification:** Follows the logged strategy.
 - **Concepts explained:** —
 - **TODO:** Oxlint warns `max-lines-per-function` (57 > 50) for the `describe` callback. Next per the strategy: `useLocalStorage`, then the API.
+
+## 2026-12-14 — useLocalStorage tests
+
+- **Did:** Student wrote `src/hooks/useLocalStorage.test.ts` (4 tests, `renderHook` + `act`, `localStorage.clear()` in `beforeEach`): initial value when storage is empty, reading an existing value, writing after `setValue`, falling back to the initial value on broken JSON. 14/14 tests pass; overall statements 50.42%.
+- **Options considered:** Follows the testing-strategy entry (the hook tested on its own with `renderHook`).
+- **Decision & justification:** Follows the logged strategy.
+- **Concepts explained:** —
+- **TODO:** Next per the strategy: the API with `vi.stubGlobal('fetch', …)`.
