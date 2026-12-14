@@ -1,4 +1,4 @@
-import type { Units, Weather } from '../types';
+import type { Units, Weather, Place } from '../types';
 
 type GeocodingResponse = {
   results?: { name: string; latitude: number; longitude: number; country: string }[];
@@ -6,12 +6,6 @@ type GeocodingResponse = {
 
 type ForecastResponse = {
   current: { temperature_2m: number; weather_code: number };
-};
-
-export type Place = {
-  name: string;
-  latitude: number;
-  longitude: number;
 };
 
 const SERVICE_ERROR = 'Weather service is unavailable. Try again later.';

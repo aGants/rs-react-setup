@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { fetchWeather, geocode } from '../api/weather';
-import type { SearchResult } from '../components/WeatherCard';
-import type { Status, Units } from '../types';
+import type { Status, Units, SearchResult } from '../types';
 
 type Query = {
   city: string;

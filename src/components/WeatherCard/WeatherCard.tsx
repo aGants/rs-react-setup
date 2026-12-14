@@ -1,13 +1,6 @@
 import type { FC } from 'react';
 
-import type { Place } from '../../api/weather';
-import type { Status, Units, Weather } from '../../types';
-
-export type SearchResult = {
-  place: Place;
-  units: Units;
-  weather: Weather;
-};
+import type { Status, SearchResult } from '../../types';
 
 type Props = {
   status: Status;

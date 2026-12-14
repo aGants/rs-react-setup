@@ -1,6 +1,18 @@
 export type Units = 'metric' | 'imperial';
 export type Status = 'idle' | 'loading' | 'success' | 'error';
 
+export type Place = {
+  name: string;
+  latitude: number;
+  longitude: number;
+};
+
+export type SearchResult = {
+  place: Place;
+  units: Units;
+  weather: Weather;
+};
+
 export interface Weather {
   tempC: number;
   code: number;
