@@ -7,12 +7,12 @@ import { useWeatherSearch } from './useWeatherSearch';
 
 vi.mock('../api/weather');
 
-describe('useWeatherSearch', () => {
-  beforeEach(() => {
-    vi.mocked(geocode).mockResolvedValue(place);
-    vi.mocked(fetchWeather).mockResolvedValue(weather);
-  });
+beforeEach(() => {
+  vi.mocked(geocode).mockResolvedValue(place);
+  vi.mocked(fetchWeather).mockResolvedValue(weather);
+});
 
+describe('useWeatherSearch: success', () => {
   it('starts in idle state', () => {
     const { result } = renderHook(() => useWeatherSearch());
 
@@ -34,6 +34,26 @@ describe('useWeatherSearch', () => {
     expect(fetchWeather).toHaveBeenCalledWith(41.39, 2.17, 'imperial', expect.any(AbortSignal));
   });
 
+  it('aborts previous request on new search', async () => {
+    const { result } = renderHook(() => useWeatherSearch());
+
+    act(() => {
+      result.current.search('Paris', 'metric');
+    });
+
+    const firstSignal = vi.mocked(geocode).mock.calls[0][1];
+
+    act(() => {
+      result.current.search('London', 'metric');
+    });
+
+    expect(firstSignal?.aborted).toBe(true);
+
+    await waitFor(() => expect(result.current.status).toBe('success'));
+  });
+});
+
+describe('useWeatherSearch: errors', () => {
   it('shows api error message', async () => {
     vi.mocked(geocode).mockRejectedValue(new Error('City "Qwerty" not found.'));
 
@@ -60,23 +80,5 @@ describe('useWeatherSearch', () => {
     await waitFor(() => expect(result.current.status).toBe('error'));
 
     expect(result.current.error).toBe('Network error. Check your connection.');
-  });
-
-  it('aborts previous request on new search', async () => {
-    const { result } = renderHook(() => useWeatherSearch());
-
-    act(() => {
-      result.current.search('Paris', 'metric');
-    });
-
-    const firstSignal = vi.mocked(geocode).mock.calls[0][1];
-
-    act(() => {
-      result.current.search('London', 'metric');
-    });
-
-    expect(firstSignal?.aborted).toBe(true);
-
-    await waitFor(() => expect(result.current.status).toBe('success'));
   });
 });

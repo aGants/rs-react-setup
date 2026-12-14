@@ -1,8 +1,8 @@
-import { savedLocation as base, weather } from '@/test/fixtures';
+import { savedLocation as base, weather } from '../test/fixtures';
 
 import { locationsReducer } from './locationsReducer';
 
-describe('locationsReducer', () => {
+describe('locationsReducer: add and remove', () => {
   it('adds a location', () => {
     expect(locationsReducer([], { type: 'add', location: base })).toEqual([base]);
   });
@@ -22,7 +22,9 @@ describe('locationsReducer', () => {
   it('removes a location by id', () => {
     expect(locationsReducer([base], { type: 'remove', id: '1' })).toEqual([]);
   });
+});
 
+describe('locationsReducer: fetch actions', () => {
   it('sets loading and clears old error on fetchStart', () => {
     const withError = { ...base, status: 'error' as const, error: 'oops' };
     const [result] = locationsReducer([withError], { type: 'fetchStart', id: '1' });
