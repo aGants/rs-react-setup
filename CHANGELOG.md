@@ -183,3 +183,19 @@
 - **Decision & justification:** `useState` vs `useReducer` — decided (`useReducer`, justified). Custom-hook boundary — decided (`useLocalStorage` generic; `useWeatherSearch` extracted, justified after the code). Testing strategy — first declined, then decided and justified. `useEffect` correctness — decided for search (query object trigger, abort in cleanup, `signal.aborted` check) and for the per-item refetch placement (effect in each list item); the per-item effect was never implemented. Error Boundary design — planned in the first entry; not implemented. Path alias (`@/*`) — no reason given. `typescript/ban-ts-comment` lint rule — decided (`warn`) but not added to `.oxlintrc.json`.
 - **Concepts explained:** —
 - **TODO:** Not done, dropped by the student for time: F4 saved-locations list UI (the reducer and save dispatch exist, the list is not rendered), F6 per-item refetch effect, F7 Error Boundary + test button. The student joined the course on the deadline day.
+
+## 2026-12-15 — Lint warnings fixed before the PR
+
+- **Did:** The student split the long test suites into top-level `describe` blocks to clear three Oxlint `max-lines-per-function` warnings: `weather.test.ts` (`geocode` / `fetchWeather`, `afterEach` at file level), `locationsReducer.test.ts` (add and remove / fetch actions), `useWeatherSearch.test.ts` (success / errors, `vi.mock` and `beforeEach` at file level). `pnpm lint`: 0 warnings, 0 errors; format clean; 34/34 tests; statements 97.43%.
+- **Options considered:** Prompted by the course cross-check rules: CI lint must have no errors or warnings. Nested `describe` blocks would not help, because the rule counts the outer callback with everything inside it.
+- **Decision & justification:** Fix the warnings before opening the PR (the student's choice).
+- **Concepts explained:** `max-lines-per-function` counts nested functions inside the outer one; `beforeEach` / `afterEach` work at file level too.
+- **TODO:** Open the PR into `functional-components` and submit the PR link for cross-check.
+
+## 2026-12-15 — PR self-assessment
+
+- **Did:** Filled the course PR template (task link, screenshot, deploy link, requirements and penalties from the current upstream spec).
+- **Options considered:** Partial points for F4–F6, weighed by what a reviewer can verify on the deployed site and in the code.
+- **Decision & justification:** Student's self-assessment: F1 5, F2 10, F3 15, F4 3/15, F5 5/10, F6 5/10, F7 0/15, F8 20 — total 63/100; no penalties marked.
+- **Concepts explained:** —
+- **TODO:** Push the lint-fix commit, open the PR into `functional-components`, submit the PR link for cross-check, do not merge.
