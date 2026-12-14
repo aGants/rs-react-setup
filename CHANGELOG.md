@@ -127,3 +127,11 @@
 - **Decision & justification:** Follows the logged strategy.
 - **Concepts explained:** —
 - **TODO:** Next per the strategy: the API with `vi.stubGlobal('fetch', …)`.
+
+## 2026-12-14 — API tests
+
+- **Did:** Student wrote `src/api/weather.test.ts` (6 tests): a `mockFetch` helper using `vi.stubGlobal('fetch', …)`, and `vi.unstubAllGlobals()` in `afterEach`. `geocode`: first result mapped to `Place`, readable "City not found" error, service error on `!ok`. `fetchWeather`: response mapped to `Weather`, `temperature_unit=fahrenheit` in the URL for imperial, service error on `!ok`. 20/20 tests pass; overall statements 64.95%, branches 54.16%, functions 66.66%, lines 68%.
+- **Options considered:** Follows the testing-strategy entry (API tested against a stubbed global `fetch`).
+- **Decision & justification:** Follows the logged strategy.
+- **Concepts explained:** —
+- **TODO:** No metric-case assertion (that `fahrenheit` is absent). Oxlint `max-lines-per-function` warning in this file too. Statements still below 80%: `useWeatherSearch`, `SearchBar`, `WeatherCard` remain.
