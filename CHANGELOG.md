@@ -159,3 +159,11 @@
 - **Decision & justification:** Follows the logged strategy.
 - **Concepts explained:** —
 - **TODO:** `WeatherCard` tests. Features not started: F4 saved list UI, F6 per-item refetch effect, F7 Error Boundary; deploy and PR.
+
+## 2026-12-15 — WeatherCard tests
+
+- **Did:** Student wrote `src/components/WeatherCard/WeatherCard.test.tsx` (6 tests): idle hint; loading via `role="status"` (`<output>`); error via `role="alert"`; result heading and temperature in the chosen units (`15°F`); `onSave` called with the result on click; nothing rendered for `success` without a result. Overall: 34/34 tests, statements 97.43%, branches 91.66%, functions 96.29%, lines 98%; `tsc` clean.
+- **Options considered:** Follows the testing-strategy entry (render states through props, assert user-visible output).
+- **Decision & justification:** Follows the logged strategy.
+- **Concepts explained:** `<output>` has the implicit ARIA role `status`, which is why `getByRole('status')` finds it.
+- **TODO:** F4 saved list UI, F6 per-item refetch effect, F7 Error Boundary; deploy and PR.
