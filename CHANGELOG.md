@@ -167,3 +167,19 @@
 - **Decision & justification:** Follows the logged strategy.
 - **Concepts explained:** `<output>` has the implicit ARIA role `status`, which is why `getByRole('status')` finds it.
 - **TODO:** F4 saved list UI, F6 per-item refetch effect, F7 Error Boundary; deploy and PR.
+
+## 2026-12-15 — Basic styles and deploy to Vercel
+
+- **Did:** The student added `src/App.css` (plain CSS: centered column, flex search bar, card for results) imported in `App.tsx`, and deployed to Vercel: https://rs-react-setup-ten.vercel.app/. Checked in a clean browser with no Vercel login: searching "Barcelona" shows "Barcelona, Spain 8°C" with a Save button; an unknown city shows `City "Qwertyzzz" not found.`; no console errors after the latest deploy loaded (an earlier load hit a 404 on an old asset hash while the new deploy was going live).
+- **Options considered:** Netlify (drop `dist`), Vercel (import the GitHub repo), GitHub Pages (needs `base` in `vite.config.ts`). Criteria: steps to a live link, config changes needed, existing account. Pitfalls covered: Node ≥24 from `engines`; preview deployments are behind Vercel login by default.
+- **Decision & justification:** Vercel — no reason given (chosen under time pressure). Remaining features dropped for time: "I won't make it, doing the deploy."
+- **Concepts explained:** —
+- **TODO:** PR into `functional-components` with the deploy link.
+
+## 2026-12-15 — End of session: decision status
+
+- **Did:** Reconciled the decision points against this log before submission.
+- **Options considered:** —
+- **Decision & justification:** `useState` vs `useReducer` — decided (`useReducer`, justified). Custom-hook boundary — decided (`useLocalStorage` generic; `useWeatherSearch` extracted, justified after the code). Testing strategy — first declined, then decided and justified. `useEffect` correctness — decided for search (query object trigger, abort in cleanup, `signal.aborted` check) and for the per-item refetch placement (effect in each list item); the per-item effect was never implemented. Error Boundary design — planned in the first entry; not implemented. Path alias (`@/*`) — no reason given. `typescript/ban-ts-comment` lint rule — decided (`warn`) but not added to `.oxlintrc.json`.
+- **Concepts explained:** —
+- **TODO:** Not done, dropped by the student for time: F4 saved-locations list UI (the reducer and save dispatch exist, the list is not rendered), F6 per-item refetch effect, F7 Error Boundary + test button. The student joined the course on the deadline day.
