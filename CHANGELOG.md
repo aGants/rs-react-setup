@@ -263,3 +263,37 @@
 - **Decision & justification:** `WeatherCard` inside — "the result is part of search; if search crashed, there is no point showing the old result separately. The saved list stays outside and keeps working."
 - **Concepts explained:** After "Try again" the children remount, so `BuggyButton` starts with `shouldThrow = false` and does not crash again (student's answer). `useWeatherSearch` lives in `App`, outside the boundary, so its state survives and `WeatherCard` shows the last result again after the reset (student's answer).
 - **TODO:** `type="button"` on "Try again"; check the flow in the browser; tests for the boundary (fallback, reset) and `BuggyButton`; the deferred tests for the saved list.
+
+## 2026-12-15 — Temperature storage: decision revisited
+
+- **Did:** No code changes; resolves the deferred "Temperature storage" decision from earlier today.
+- **Options considered:** Same as before — store as fetched in the selected units, or always °C with conversion on display. Reading: docs/TASK.md → Feature 2, Feature 3, `SavedLocation`.
+- **Decision & justification:** Keep storing the value as fetched (option 1) — "Feature 3 requires fetching in the selected units, and the field name `tempC` is fixed by the type in the task; the units are read from the `units` of the same location." So for `imperial`, `weather.tempC` holds °F by design, and every display reads `units` next to it.
+- **Concepts explained:** —
+- **TODO:** —
+
+## 2026-12-15 — PR self-assessment updated
+
+- **Did:** Self-assessment revised after F4, F6 and F7 were added (commits 9590e60, a13c9a1).
+- **Options considered:** Each spec requirement compared with the code: F4–F7 all met; F8 — tests exist for the reducer, `useLocalStorage`, `useWeatherSearch`, the API, `SearchBar`, `WeatherCard`, but not for `SavedLocations`, `SavedLocationItem`, `useSavedLocations`, `ErrorBoundary`, `BuggyButton`; coverage 80.95% statements, 72.58% branches, 65.3% functions, 81.5% lines.
+- **Decision & justification:** Student's self-assessment: full points for every feature — 100/100.
+- **Concepts explained:** —
+- **TODO:** Student chose to write the missing tests before claiming 20/20 for F8 (over lowering F8 or keeping 20/20 with a list of covered modules). Then update the PR description.
+
+## 2026-12-15 — ErrorBoundary test plan
+
+- **Did:** No code yet; test plan for `src/components/ErrorBoundary/ErrorBoundary.test.tsx`.
+- **Options considered:** A throwing helper component in the test file vs the real `BuggyButton`. Criteria: what each proves (the boundary alone vs the button + boundary chain); whether `BuggyButton` then needs its own test; how to show recovery after "Try again" (children remount with the same props).
+- **Decision & justification:** Real `BuggyButton` — "the test checks the chain as in the app: click → error during render → the boundary catches it; a custom bomb would test only the boundary. A separate `BuggyButton` test is then not needed, its behaviour is covered here." Scenarios: (1) no error — children render, no `alert`; (2) click the test button — `alert` with "Something went wrong", a "Try again" button, `console.error` called (mocked with `vi.spyOn` to keep test output clean); (3) "Try again" — the `alert` is gone and the test button is back, because `BuggyButton` remounts with `shouldThrow = false`.
+- **Concepts explained:** A throwing test helper vs the real trigger; `vi.spyOn(console, 'error')` + `mockRestore`; children remount after a boundary reset.
+- **TODO:** —
+
+**Result:** `ErrorBoundary.test.tsx` written by the student — 3 tests pass. The first run failed (2 of 3) because the test looked for "Throw test error" while the button says "Show error"; the student changed the queries in the test.
+
+## 2026-12-15 — SavedLocationItem tests; session stop
+
+- **Did:** Student wrote `SavedLocationItem.test.tsx` (8 tests): name and temperature with units in `success`, error text with `role="alert"`, `onRefetch` / `onRemove` called with the id, Refresh disabled while loading, no fetch unless `loading`, `onFetchSuccess` on success, readable network error via `getErrorMessage`, abort on unmount without reporting an error (the mock rejects with `AbortError` on the signal's `abort` event). A `no-promise-executor-return` lint warning in the test was fixed by the student. A `renderItem` helper with spread variants of the `savedLocation` fixture; `vi.clearAllMocks()` in `beforeEach`. Totals: 45/45 tests; coverage 94.04% statements, 91.93% branches, 85.71% functions, 93.83% lines.
+- **Options considered:** For the abort test — a never-resolving promise (proves only `signal.aborted`) vs a mock that rejects on abort (also proves the `aborted` guard in `catch`).
+- **Decision & justification:** Mock that rejects on abort — so `onFetchError not called` actually tests the guard.
+- **Concepts explained:** Call history leaks between tests without `clearAllMocks`; an assertion that cannot fail proves nothing; checking a test by temporarily removing the guarded line.
+- **TODO:** Tests for `SavedLocations` (empty state) and `useSavedLocations` — Deferred by student ("that's all for now"). Commit and push the two test files and the log; update the PR description (F8 line, screenshot, optional post-deadline note).
