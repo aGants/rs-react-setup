@@ -1,20 +1,58 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
-export function App() {
+import './App.css';
+
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import type { SearchResult } from '@/types';
+
+import SearchBar from './components/SearchBar';
+import WeatherCard from './components/WeatherCard';
+import SavedLocations from './components/SavedLocations';
+import BuggyButton from './components/BuggyButton';
+import ErrorBoundary from './components/ErrorBoundary';
+
+import { useSavedLocations } from './hooks/useSavedLocations';
+
+export const App = () => {
+  const { status, result, error, search } = useWeatherSearch();
+  const { locations, add, remove, refetch, fetchSuccess, fetchError } = useSavedLocations();
+
+  const handleSave = ({ place, units, weather }: SearchResult) => {
+    add({
+      id: crypto.randomUUID(),
+      name: place.name,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      units,
+      weather,
+      status: 'success',
+    });
+  };
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className="app">
+      <h1>Weather Dashboard</h1>
+
+      <div className="search-area">
+        <ErrorBoundary>
+          <section className="search">
+            <SearchBar onSearch={search} />
+            <BuggyButton />
+          </section>
+
+          <section className="results">
+            <WeatherCard status={status} result={result} error={error} onSave={handleSave} />
+          </section>
+        </ErrorBoundary>
+      </div>
+      <section className="saved">
+        <h2>Saved Locations</h2>
+        <SavedLocations
+          locations={locations}
+          onRemove={remove}
+          onRefetch={refetch}
+          onFetchSuccess={fetchSuccess}
+          onFetchError={fetchError}
+        />
+      </section>
     </main>
   );
-}
+};

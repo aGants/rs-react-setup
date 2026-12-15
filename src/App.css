@@ -1,0 +1,85 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f3f4f6;
+}
+
+.app {
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.search-bar input {
+  flex: 1;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.results {
+  padding: 20px;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.saved-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.saved-item span:first-child {
+  flex: 1;
+}
+
+.saved-item [role='alert'] {
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.search-area {
+  min-height: 180px;
+}
+
+.error-fallback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: #fef2f2;
+  border-radius: 12px;
+  color: #b91c1c;
+}
+
+.error-fallback p {
+  margin: 0;
+}
+
+.buggy-button {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #b91c1c;
+  background: transparent;
+  border: 1px dashed #b91c1c;
+}
