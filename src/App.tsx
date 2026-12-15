@@ -6,6 +6,9 @@ import type { SearchResult } from '@/types';
 import SearchBar from './components/SearchBar';
 import WeatherCard from './components/WeatherCard';
 import SavedLocations from './components/SavedLocations';
+import BuggyButton from './components/BuggyButton';
+import ErrorBoundary from './components/ErrorBoundary';
+
 import { useSavedLocations } from './hooks/useSavedLocations';
 
 export const App = () => {
@@ -28,13 +31,18 @@ export const App = () => {
     <main className="app">
       <h1>Weather Dashboard</h1>
 
-      <section className="search">
-        <SearchBar onSearch={search} />
-      </section>
+      <div className="search-area">
+        <ErrorBoundary>
+          <section className="search">
+            <SearchBar onSearch={search} />
+            <BuggyButton />
+          </section>
 
-      <section className="results">
-        <WeatherCard status={status} result={result} error={error} onSave={handleSave} />
-      </section>
+          <section className="results">
+            <WeatherCard status={status} result={result} error={error} onSave={handleSave} />
+          </section>
+        </ErrorBoundary>
+      </div>
       <section className="saved">
         <h2>Saved Locations</h2>
         <SavedLocations

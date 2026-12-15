@@ -239,3 +239,27 @@
 - **Decision & justification:** `useSavedLocations` hook with `useCallback` handlers — "App grew too big, so I moved the list logic into a hook"; `dispatch` from `useReducer` is stable, so the callbacks can have empty dependencies. This reverses the 2026-12-14 decision not to add a `useSavedLocations` wrapper.
 - **Concepts explained:** An inline arrow is a new reference on every render even if it only calls the stable `dispatch`; a changed dependency runs the cleanup (abort) and restarts the request. `<ul>` may only contain `<li>`. A generic hook should not own a feature-specific key.
 - **TODO:** Tests for `SavedLocationItem` (effect: loading → request → success / error, abort on remove), `SavedLocations` (empty state), `useSavedLocations`, `getErrorMessage`. F7 Error Boundary. Temperature storage decision is still deferred.
+
+## 2026-12-15 — Tests for the saved list
+
+- **Did:** No tests added. Commits 7f57be1 (refactor) and 9590e60 (saved list) are pushed; CI passes and coverage is 83.76% statements, 74.13% branches, 67.44% functions, 84.21% lines (down from 97% / 92% / 96% / 98%).
+- **Options considered:** Testing the item's effect (mocked `fetchWeather`, loading → success / error, abort on unmount via the `signal`), the empty state of `SavedLocations`, `useSavedLocations`, `getErrorMessage`.
+- **Decision & justification:** Deferred by student — "no tests for now"; revisit after F7.
+- **Concepts explained:** —
+- **TODO:** Tests for `SavedLocationItem`, `SavedLocations`, `useSavedLocations`, `getErrorMessage`.
+
+## 2026-12-15 — Error Boundary: placement and recovery (F7)
+
+- **Did:** No code yet. Design from 2026-12-14 still applies (class with `hasError`, fallback, logging in `componentDidCatch`, `BuggyButton` sets `shouldThrow` and throws during render).
+- **Options considered:** Placement — around the whole `App`, around one section, or around `BuggyButton` only; criterion: what stays on screen after the error. Recovery — page reload or a "Try again" button that resets `hasError`; criterion: what `shouldThrow` is after the children remount. Reading: docs/README.md → Error Boundary (react.dev, "Catching rendering errors with an error boundary").
+- **Decision & justification:** Boundary around the search section, recovery with a "Try again" button — "if search crashes, the saved list and the header stay on screen, so the user doesn't lose the whole app; a boundary around all of `App` would leave an empty screen with an error, and one around the button alone protects nothing useful." `BuggyButton` goes inside the same boundary, under `SearchBar`, "so this boundary catches its error and it is visible that only search fails while the list stays alive."
+- **Concepts explained:** What a boundary catches (render, effects, lifecycle of children) and what it does not (event handlers, async code, its own errors); why it must be a class; `getDerivedStateFromError` (pure, returns state, render phase) vs `componentDidCatch` (side effects / logging, commit phase, gets `componentStack`); children unmount on error and lose their state; React logs caught errors in dev and in tests (`console.error` spy).
+- **TODO:** Implement `ErrorBoundary` and `BuggyButton`.
+
+## 2026-12-15 — Error Boundary implemented (F7)
+
+- **Did:** Student wrote `ErrorBoundary` (class; `getDerivedStateFromError` returns `{ hasError: true }`, `componentDidCatch` logs the error and `componentStack`, `handleReset` arrow field resets `hasError`; fallback `<div role="alert" className="error-fallback">` with "Something went wrong." and a "Try again" button) and `BuggyButton` (`useState` `shouldThrow`, click sets it, throws during render). In `App` the boundary wraps the search section, `WeatherCard` and `BuggyButton`; the saved list stays outside. `tsc`, `oxlint`, `oxfmt` pass; 34/34 tests pass.
+- **Options considered:** Whether `WeatherCard` belongs inside the boundary.
+- **Decision & justification:** `WeatherCard` inside — "the result is part of search; if search crashed, there is no point showing the old result separately. The saved list stays outside and keeps working."
+- **Concepts explained:** After "Try again" the children remount, so `BuggyButton` starts with `shouldThrow = false` and does not crash again (student's answer). `useWeatherSearch` lives in `App`, outside the boundary, so its state survives and `WeatherCard` shows the last result again after the reset (student's answer).
+- **TODO:** `type="button"` on "Try again"; check the flow in the browser; tests for the boundary (fallback, reset) and `BuggyButton`; the deferred tests for the saved list.

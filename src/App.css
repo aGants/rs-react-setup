@@ -57,3 +57,29 @@ button {
   color: #b91c1c;
   font-size: 14px;
 }
+
+.search-area {
+  min-height: 180px;
+}
+
+.error-fallback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: #fef2f2;
+  border-radius: 12px;
+  color: #b91c1c;
+}
+
+.error-fallback p {
+  margin: 0;
+}
+
+.buggy-button {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #b91c1c;
+  background: transparent;
+  border: 1px dashed #b91c1c;
+}
