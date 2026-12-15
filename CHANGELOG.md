@@ -297,3 +297,11 @@
 - **Decision & justification:** Mock that rejects on abort — so `onFetchError not called` actually tests the guard.
 - **Concepts explained:** Call history leaks between tests without `clearAllMocks`; an assertion that cannot fail proves nothing; checking a test by temporarily removing the guarded line.
 - **TODO:** Tests for `SavedLocations` (empty state) and `useSavedLocations` — Deferred by student ("that's all for now"). Commit and push the two test files and the log; update the PR description (F8 line, screenshot, optional post-deadline note).
+
+## 2026-12-15 — SavedLocations and useSavedLocations tests
+
+- **Did:** Student wrote `SavedLocation.test.tsx` (3 tests: empty state without a list, one item per location, handlers passed through to items) and `useSavedLocations.test.ts` (6 tests: initial list from storage, `add` saves to storage, `remove`, `loading → success`, `fetchError` stores the text, handlers keep the same reference after `rerender`); `localStorage.clear()` in `beforeEach`. Totals: 54/54 tests; coverage 98.21% statements, 93.54% branches, 97.95% functions, 98.63% lines.
+- **Options considered:** F8 self-assessment with two untested modules: write the two tests, keep 20/20 with an honest list, or lower F8.
+- **Decision & justification:** Write the tests, so every component and custom hook has one before claiming 20/20.
+- **Concepts explained:** The stability test checks the `useCallback` decision directly: the same reference after a re-render.
+- **TODO:** Commit and push; update the PR description.
