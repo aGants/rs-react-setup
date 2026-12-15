@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import type { Status, SearchResult } from '@/types';
+import { type Status, type SearchResult, UNITS_LABELS } from '@/types';
 
 type Props = {
   status: Status;
@@ -18,7 +18,7 @@ const WeatherCard: FC<Props> = ({ status, result, error, onSave }) => {
 
   if (!result) return null;
 
-  const unitSymbol = result.units === 'metric' ? '°C' : '°F';
+  const unitSymbol = UNITS_LABELS[result.units];
 
   return (
     <article className="weather-card">

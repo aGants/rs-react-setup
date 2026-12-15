@@ -1,5 +1,12 @@
-export type Units = 'metric' | 'imperial';
 export type Status = 'idle' | 'loading' | 'success' | 'error';
+
+export const UNITS = ['metric', 'imperial'] as const;
+export type Units = (typeof UNITS)[number];
+
+export const UNITS_LABELS: Record<Units, string> = {
+  metric: '°C',
+  imperial: '°F',
+};
 
 export type Place = {
   name: string;

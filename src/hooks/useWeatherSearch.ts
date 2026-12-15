@@ -2,18 +2,11 @@ import { useEffect, useState } from 'react';
 
 import { fetchWeather, geocode } from '@/api/weather';
 import type { Status, Units, SearchResult } from '@/types';
+import { getErrorMessage } from '@/utils/getErrorMessage';
 
 type Query = {
   city: string;
   units: Units;
-};
-
-const getErrorMessage = (err: unknown): string => {
-  if (err instanceof TypeError) return 'Network error. Check your connection.';
-
-  if (err instanceof Error) return err.message;
-
-  return 'Something went wrong.';
 };
 
 export const useWeatherSearch = () => {
