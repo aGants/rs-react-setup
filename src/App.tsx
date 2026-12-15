@@ -1,39 +1,26 @@
 import './App.css';
-import { useEffect, useReducer } from 'react';
 
-import { useLocalStorage } from './hooks/useLocalStorage';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
-import { locationsReducer } from './state/locationsReducer';
-import type { SavedLocation, SearchResult } from '@/types';
+import type { SearchResult } from '@/types';
 
 import SearchBar from './components/SearchBar';
 import WeatherCard from './components/WeatherCard';
+import SavedLocations from './components/SavedLocations';
+import { useSavedLocations } from './hooks/useSavedLocations';
 
 export const App = () => {
   const { status, result, error, search } = useWeatherSearch();
-
-  const [storedLocations, setStoredLocations] = useLocalStorage<SavedLocation[]>(
-    'saved-locations',
-    [],
-  );
-  const [locations, dispatch] = useReducer(locationsReducer, storedLocations);
-
-  useEffect(() => {
-    setStoredLocations(locations);
-  }, [locations, setStoredLocations]);
+  const { locations, add, remove, refetch, fetchSuccess, fetchError } = useSavedLocations();
 
   const handleSave = ({ place, units, weather }: SearchResult) => {
-    dispatch({
-      type: 'add',
-      location: {
-        id: crypto.randomUUID(),
-        name: place.name,
-        latitude: place.latitude,
-        longitude: place.longitude,
-        units,
-        weather,
-        status: 'success',
-      },
+    add({
+      id: crypto.randomUUID(),
+      name: place.name,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      units,
+      weather,
+      status: 'success',
     });
   };
 
@@ -47,6 +34,16 @@ export const App = () => {
 
       <section className="results">
         <WeatherCard status={status} result={result} error={error} onSave={handleSave} />
+      </section>
+      <section className="saved">
+        <h2>Saved Locations</h2>
+        <SavedLocations
+          locations={locations}
+          onRemove={remove}
+          onRefetch={refetch}
+          onFetchSuccess={fetchSuccess}
+          onFetchError={fetchError}
+        />
       </section>
     </main>
   );

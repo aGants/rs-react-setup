@@ -207,3 +207,35 @@
 - **Decision & justification:** —
 - **Concepts explained:** —
 - **TODO:** Submit the PR link for cross-check in the RS School app; do not merge the PR.
+
+## 2026-12-15 — Post-deadline work on the PR branch
+
+- **Did:** Commits on `functional-components_aGants` from here on are made after the submission deadline (2026-12-15 00:58), to finish F4, F6 and F7.
+- **Options considered:** —
+- **Decision & justification:** Student's call to keep working on the PR branch.
+- **Concepts explained:** —
+- **TODO:** The redo branch's uncommitted `CHANGELOG.md` edit is kept in `git stash` ("redo: CHANGELOG date edits").
+
+## 2026-12-15 — Temperature storage: requested units vs always °C
+
+- **Did:** No code changes. The student raised the idea of storing °C only and converting to °F for display.
+- **Options considered:** (1) fetch in the selected units and store as received (current code); (2) always fetch and store °C, convert on display; (3) store °C and treat `units` as a display setting only. Criteria: what `units` on a saved location means; the duplicate rule (same city in °C and °F); where the conversion lives and how it is tested; the cost of changing the API, reducer, `WeatherCard` and their tests; entries already in localStorage. Reading: docs/TASK.md → Feature 2 and the `SavedLocation` type.
+- **Decision & justification:** Deferred by student — keep the current behaviour (option 1) and move on to the saved list; revisit later if there is time. Known inconsistency left open: for `imperial`, the value stored in `weather.tempC` is in °F.
+- **Concepts explained:** —
+- **TODO:** Revisit the storage decision; until then, the list displays `tempC` together with the item's `units`.
+
+## 2026-12-15 — Saved list: how an item changes the reducer state
+
+- **Did:** No code yet.
+- **Options considered:** Pass `dispatch` down; pass callbacks (`dispatch` stays in `App`); put `dispatch` in Context. Criteria: how much the item knows about the reducer's action types; how a component test asserts a click; prop depth (`App → SavedLocations → item`, two levels); what breaks when an action's shape changes. The item needs four events: remove, fetch start, success, error. Explained on a non-task todo example. Reading: docs/hooks.md → `useReducer` (passing `dispatch` down via context).
+- **Decision & justification:** Callbacks — "Context is too big for this. With `dispatch` the component knows about the reducer, so a change in the reducer means changing the component too; with callbacks it doesn't."
+- **Concepts explained:** How each option reaches `dispatch` from a nested component; what the child knows in each; how the test mock differs (`vi.fn()` as `dispatch` vs as a callback vs a Provider wrapper).
+- **TODO:** Callback names and arguments; what the item renders per status.
+
+## 2026-12-15 — Saved list UI and per-item refetch (F4, F6)
+
+- **Did:** Student wrote `SavedLocations` (list; renders "No saved locations yet." outside the `<ul>` when empty) and `SavedLocationItem` (name, temperature with `UNITS_LABELS[units]`, error with `role="alert"`, Refresh disabled while loading, Remove). The item's effect runs only when `status === 'loading'`: `fetchWeather` with an `AbortController`, cleanup aborts, the `catch` ignores aborted requests. List logic moved from `App` into a new hook `useSavedLocations` (`useReducer` + `useLocalStorage`, storage key `STORAGE_KEY` kept in this hook); the five handlers are wrapped in `useCallback`. Error text moved to `src/utils/getErrorMessage.ts` and is shared by search and list. `UNITS` / `UNITS_LABELS` in `types.ts` drive the `SearchBar` options and the unit symbols. `tsc`, `oxlint`, `oxfmt` pass; 34/34 tests pass.
+- **Options considered:** Making callback references stable for the effect's dependency array: `useCallback` in `App`, dropping the callbacks from the dependencies, or another approach. Criteria: what React compares in dependencies (`Object.is`), what happens to an in-flight request when `App` re-renders. Reading: docs/hooks.md → `useEffect`, `useCallback`.
+- **Decision & justification:** `useSavedLocations` hook with `useCallback` handlers — "App grew too big, so I moved the list logic into a hook"; `dispatch` from `useReducer` is stable, so the callbacks can have empty dependencies. This reverses the 2026-12-14 decision not to add a `useSavedLocations` wrapper.
+- **Concepts explained:** An inline arrow is a new reference on every render even if it only calls the stable `dispatch`; a changed dependency runs the cleanup (abort) and restarts the request. `<ul>` may only contain `<li>`. A generic hook should not own a feature-specific key.
+- **TODO:** Tests for `SavedLocationItem` (effect: loading → request → success / error, abort on remove), `SavedLocations` (empty state), `useSavedLocations`, `getErrorMessage`. F7 Error Boundary. Temperature storage decision is still deferred.
