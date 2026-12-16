@@ -1,1 +1,34 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-16 — Router choice
+
+- **Did:** Chose the routing library; no code yet. Created working branch `routing_aGants` from `routing` and confirmed it already matches the latest upstream template `routing` branch.
+- **Options considered:** React Router vs TanStack Router. Criteria: the API actually needed (nested layout + `Outlet`, path params, search params), data-loading model, learning/bundle cost, how the choice pairs with later state/query libraries into one stack. Reading: `docs/router.md` → _Getting Started_, _API Reference_, _URL values_; TanStack Router docs.
+- **Decision & justification:** React Router — "I know the concepts (used v5), the rest I'll learn."
+- **Concepts explained:** What changed since v5: `Routes` instead of `Switch`, `element` prop, nested routes rendered via `<Outlet />`, `useNavigate` instead of `useHistory`, `useSearchParams`, the declarative / data / framework modes. Why histories of a repo created from a template don't share commits with the template (pull upstream changes via an `upstream` remote and file checkout, not a merge).
+- **TODO:** Learn the v5 → current API delta while building.
+
+## 2026-12-16 — React Router mode: data vs declarative
+
+- **Did:** Chose the router mode; no code yet.
+- **Options considered:** Data mode (`createBrowserRouter` + `RouterProvider`, route `loader`s) vs declarative mode (`<BrowserRouter>` + `<Routes>`, fetching inside components). Criteria: app size, where loading/error states live, testability. Reading: `docs/router.md` → _Getting Started_, _Router Provider_ / _Browser Router_.
+- **Decision & justification:** Data mode — "In Next.js data loading happens at the route level, and I'll need to learn Next.js, so it's useful to master data mode now."
+- **Concepts explained:** —
+- **TODO:** Work out how loading indicators (pending navigation) and loader errors are shown, and how routes with loaders are rendered in unit tests.
+
+## 2026-12-16 — URL schema
+
+- **Did:** Defined the URL schema; no code yet.
+- **Options considered:** Everything in query (`/?page=2&search=rick&details=5`) vs selected item in the path + list state in query (`/characters/5?page=2&search=rick`) vs everything in the path (`/2/5`); list at `/` vs at its own path with `/` redirecting vs a separate landing page. Criteria: shareable links restore the exact state, what survives closing the detail, back/forward behaviour, detail as a child route rendered via `Outlet`, `?page=1` always present in the URL. Reading: `docs/router.md` → _Routing_ (index/nested routes), _URL values_, `useSearchParams`, `useParams`, `redirect` / `<Navigate>`.
+- **Decision & justification:** List at `/characters?page=1&search=…`; the selected character at `/characters/:id` (child of the list) with `page`/`search` kept in the query — "the character is a separate entity, so it belongs in the path; search settings belong in the query." Closing the detail goes back to `/characters` keeping the current `page` and `search` — "so the list stays where it was." List at `/characters` rather than `/` — "it shows what the page is (people in a list), and `/` stays free if a home page is needed later." Opening `/` redirects straight to `/characters?page=1` via `throw replace('/characters?page=1')` in a loader, so no extra history entry is created.
+- **Concepts explained:** The detail view is a child route rendered beside the list via `<Outlet />`, not a separate page; the task has no required home page; `?page=1` must be written into the URL even by default (redirect vs `<Navigate>`, push vs replace, normalising invalid `page` values).
+- **TODO:** Decide how a missing or invalid `page` on `/characters` itself is normalised.
+
+## 2026-12-16 — Router skeleton (layout, nested routes, root redirect)
+
+- **Did:** Installed `react-router`; `createBrowserRouter` + `RouterProvider` in `App`. Route tree: pathless `Layout` (title, `NavLink`s, `<main><Outlet /></main>`) → index route on `/` with a loader that throws `replace(...)` to the list, `/characters` (`CharacterList` with its own `<Outlet />`) → `:id` placeholder, `/about` placeholder, `*` placeholder. Paths in a `PATHS` constant. Pages in `src/pages/`, router in `src/routers/`. Added an `@/` import alias (`tsconfig` `paths` + `vite-tsconfig-paths`).
+- **Options considered:** Root redirect as a sibling route next to the layout vs an index route inside the layout. `element` (a rendered element) vs `Component` (the component itself) on route objects. Reading: `docs/router.md` → _Routing_ (index routes), _Outlet_, _Route_.
+- **Decision & justification:** `/` as an index route inside the layout — "`/` is not a separate page, it's the default route for the root." `@/` import alias — "import paths are more convenient to write and read; I like it when they look neat."
+- **Concepts explained:** Component vs element (`Layout` vs `<Layout />`) and why `element` expects a `ReactNode`; a parent route only shows its children where it renders `<Outlet />`; index routes match the parent's path; a starter smoke test goes stale when the markup it checks changes.
+- **TODO:** Update or replace the stale `App.test.tsx` smoke test (still checks the starter heading) as part of the testing strategy; detail, About and 404 are still placeholders; optionally swap `vite-tsconfig-paths` for Vite's built-in `resolve.tsconfigPaths`.
+- **Follow-up:** The root redirect first resolved to `//characters` (a protocol-relative URL, i.e. another host) because of an extra `/` before `PATHS.characters`; the student found and fixed it. All five URLs (`/`, `/characters`, `/characters/5`, `/about`, unknown) checked manually in `pnpm dev`.
