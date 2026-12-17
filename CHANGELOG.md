@@ -56,3 +56,28 @@
 - **Decision & justification:** Validate `page` in the loader before calling the API — invalid values redirect to `page=1` with the other params kept (as decided in the data-loading plan). Abort stale requests by passing `request.signal` to `fetch`.
 - **Concepts explained:** Loaders run before render, so hooks aren't available there; a loader that isn't attached to the route makes `useLoaderData()` return `undefined` while the types still look fine; building query strings by concatenation puts `/` and the like inside values and caused an infinite redirect loop (`/characters?page=1/` → `page="1/"` → invalid → redirect again); `async` without `await` adds nothing when the function already returns a promise; `<li>` belongs inside `<ul>`/`<ol>`.
 - **TODO:** `App.test.tsx` is red (stale smoke test that now hits the network loader) — handle in the testing step; `<Outlet />` sits above the list — position it for master-detail; pagination controls; what pagination shows when `pages` is 0.
+
+## 2026-12-17 — Unit testing strategy: network mocking
+
+- **Did:** Diagnosed the failing push: the `pre-push` hook runs `pnpm test`, and the starter smoke test in `App.test.tsx` fails — the router renders asynchronously (index loader redirects), `getByRole` queries synchronously, and after the redirect `charactersLoader` would hit the real API. No test code yet.
+- **Options considered:** Smoke test: delete / rewrite / leave and bypass the hook. Network: mock the API module (`vi.mock('@/api/characters')`) vs stub global `fetch` vs MSW. Criteria: testing user-visible behaviour vs implementation, what breaks when the request URL or response format changes, setup cost per test. Reading: Vitest _Mocking_, RTL async queries (`findBy*`), React Router `createMemoryRouter`.
+- **Decision & justification:** Rewrite the smoke test. Two layers — routing/UI tests never touch the network (the API module is mocked), and `fetchCharacters` gets its own test with `fetch` stubbed — "routing tests shouldn't go to the network; `fetchCharacters` is tested separately."
+- **Concepts explained:** Data-router rendering is async (loaders run before the route renders), so tests need `findBy*`; `getBy*` is synchronous; a pre-push hook blocks pushes while tests are red, and bypassing it only moves the failure to CI.
+- **Decision & justification (rendering):** `createMemoryRouter(routes, { initialEntries })` instead of `<App />` + `history.pushState` — "it's easier to set the URL in each test." Requires exporting the `routes` array separately from `router`.
+- **TODO:** Decide what else to unit-test vs leave to E2E.
+
+## 2026-12-17 — First routing tests
+
+- **Did:** Exported `routes` from `router.tsx` (`router = createBrowserRouter(routes)`, named export only). Replaced the starter smoke test with `CharacterList.test.tsx`: `vi.mock('@/api/characters')` + typed fake `CharactersResponse`, a `renderAt(url)` helper on `createMemoryRouter`, and three tests — the list shows characters, `/` redirects to `/characters?page=1` (checks both `pathname` and `search`), an invalid `page` is fixed to `1` while `search` is kept.
+- **Options considered:** — (applies the testing decisions logged above).
+- **Decision & justification:** —
+- **Concepts explained:** `vi.mock` only replaces the module at exactly that path (a copied path left the real function in place → `mockResolvedValue is not a function`); await once with `findBy*`, then use `getBy*`; assert what's actually rendered, not what's in the data; check `pathname` as well as `search`, or a wrong redirect target passes; Vitest doesn't type-check, so a green `pnpm test` can hide a broken `pnpm build`.
+- **TODO:** —
+
+## 2026-12-17 — `fetchCharacters` tests
+
+- **Did:** Added `src/api/characters.test.ts` with `fetch` stubbed via `vi.spyOn(globalThis, 'fetch')` and a shared typed fixture in `src/test/fixtures`: the request URL carries `page` and `name`, data is returned as-is; 500 → throws; 404 → empty result (`results: []`, `pages: 0`). Coverage now 97.4% statements.
+- **Options considered:** For the 404 case: export `EMPTY_RESPONSE` and compare against it vs assert the meaningful fields directly in the test.
+- **Decision & justification:** Assert `results` is empty and `pages` is 0 directly in the test (no reason given yet).
+- **Concepts explained:** A fake server body must match the real shape — `as` inside the module hid the mismatch until the test caught it; a test can be green without testing what its name says (a 400-throws test named "empty result on 404"); break the code on purpose to confirm a test can fail; non-exported module constants aren't visible to tests.
+- **TODO:** —
