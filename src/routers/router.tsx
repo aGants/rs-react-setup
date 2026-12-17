@@ -1,4 +1,4 @@
-import { createBrowserRouter, replace } from 'react-router';
+import { createBrowserRouter, replace, type RouteObject } from 'react-router';
 import { PATHS, DEFAULT_CHARACTERS_URL } from './paths';
 import Layout from '@/pages/Layout';
 import CharacterList from '@/pages/Characters';
@@ -8,7 +8,7 @@ const rootLoader = () => {
   throw replace(DEFAULT_CHARACTERS_URL);
 };
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     Component: Layout,
     children: [
@@ -32,6 +32,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-]);
+];
 
-export default router;
+export const router = createBrowserRouter(routes);
