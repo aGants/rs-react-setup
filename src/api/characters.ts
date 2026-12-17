@@ -11,11 +11,15 @@ const EMPTY_RESPONSE = {
   results: [],
 };
 
-export const fetchCharacters = async (page: number, name: string): Promise<CharactersResponse> => {
+export const fetchCharacters = async (
+  page: number,
+  search: string,
+  signal?: AbortSignal,
+): Promise<CharactersResponse> => {
   const params = new URLSearchParams({ page: String(page) });
-  if (name) params.set('name', name);
+  if (search) params.set('name', search);
 
-  const response = await fetch(`${BASE_URL}/character?${params}`);
+  const response = await fetch(`${BASE_URL}/character?${params}`, { signal });
 
   if (response.status === 404) {
     return EMPTY_RESPONSE;

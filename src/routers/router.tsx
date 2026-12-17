@@ -1,10 +1,11 @@
 import { createBrowserRouter, replace } from 'react-router';
-import { PATHS } from './paths';
+import { PATHS, DEFAULT_CHARACTERS_URL } from './paths';
 import Layout from '@/pages/Layout';
 import CharacterList from '@/pages/Characters';
+import { charactersLoader } from './loaders';
 
 const rootLoader = () => {
-  throw replace(`${PATHS.characters}?page=1`);
+  throw replace(DEFAULT_CHARACTERS_URL);
 };
 
 export const router = createBrowserRouter([
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
       {
         path: PATHS.characters,
         Component: CharacterList,
+        loader: charactersLoader,
         children: [{ path: ':id', element: <div>Character Details</div> }],
       },
       {
