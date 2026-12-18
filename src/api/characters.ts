@@ -1,4 +1,4 @@
-import type { CharactersResponse } from './types';
+import type { Character, CharactersResponse } from './types';
 
 const BASE_URL = 'https://rickandmortyapi.com/api';
 
@@ -29,4 +29,21 @@ export const fetchCharacters = async (
   }
 
   return (await response.json()) as CharactersResponse;
+};
+
+export const fetchCharacter = async (
+  id: number,
+  signal?: AbortSignal,
+): Promise<Character | null> => {
+  const response = await fetch(`${BASE_URL}/character/${id}`, { signal });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Failed to load character: ${response.status}`);
+  }
+
+  return (await response.json()) as Character;
 };

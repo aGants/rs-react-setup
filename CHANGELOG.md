@@ -81,3 +81,30 @@
 - **Decision & justification:** Assert `results` is empty and `pages` is 0 directly in the test (no reason given yet).
 - **Concepts explained:** A fake server body must match the real shape — `as` inside the module hid the mismatch until the test caught it; a test can be green without testing what its name says (a 400-throws test named "empty result on 404"); break the code on purpose to confirm a test can fail; non-exported module constants aren't visible to tests.
 - **TODO:** —
+
+## 2026-12-18 — Master-detail layout: where the detail panel lives
+
+- **Did:** Clarified Feature 4: the detail appears beside the list only while a `:id` route matches; on `/characters?page=N` the `<Outlet />` renders `null`. No code yet.
+- **Options considered:** Panel wrapper in `CharacterList` around `<Outlet />` (always in the DOM) vs panel markup inside the detail component vs hiding an empty wrapper with CSS vs rendering the wrapper conditionally on a route match. Criteria: no empty block taking space when nothing is selected, which component owns the panel's markup.
+- **Decision & justification:** Panel markup lives inside the detail component — "a wrapper around `Outlet` stays as an empty block when nothing is selected."
+- **Concepts explained:** `<Outlet />` renders `null` when no child route matches; "nothing selected" is just "no `:id` in the URL", so there's no separate open/closed state, and closing the detail means navigating to a URL without `:id`.
+- **TODO:** Move `<Outlet />` beside the list in `CharacterList`; decide how details load and where the loading indicator shows.
+
+## 2026-12-18 — Character detail loading
+
+- **Did:** Added `fetchCharacter(id, signal)` in the API module (404 → `null`, other non-OK → throws), `characterLoader` on the `:id` route (reuses the renamed `parseNumber`; invalid id → throws), a `CharacterDetails` component reading `useLoaderData<typeof characterLoader>()`, and moved `<Outlet />` beside the list (`.main-section` flex). Editor error "Cannot find module './CharacterDetails'" was a stale TS server cache — `tsc` was clean.
+- **Options considered:** Route loader on `:id` vs fetching inside the detail component (effect + local loading/error state). Criteria: where loading and errors are handled, consistency with the list, testability.
+- **Decision & justification:** Route loader — "чтобы было так же, как и со списком" (same approach as the list).
+- **Concepts explained:** A loader's data is only visible through a component that calls `useLoaderData`; a static `element` ignores it; `tsc` passing while the editor complains usually means restarting the TS server.
+- **TODO:** `| null` was added to the `Character` type itself, so list items now need `?.` — decide where "may be missing" belongs; decide what the user sees for an invalid id (thrown error) vs an unknown id (`null` → empty `<div>`); list items aren't links yet; loading indicator for the detail panel.
+- **Follow-up:** The student moved `| null` from the `Character` type to the return type of `fetchCharacter` (`Promise<Character | null>`). The list no longer needs `?.`, and `tsc`, lint and tests are green.
+
+## 2026-12-18 — Character detail: "not found" handling
+
+- **Did:** `characterLoader` now throws `data('Character not found', { status: 404 })` both for an invalid `id` and when `fetchCharacter` returns `null`, so it always returns a `Character`. Added a `CharacterError` component (`useRouteError` + `isRouteErrorResponse`) as the `ErrorBoundary` of the `:id` route: a 404 shows "Character not found", any other error shows "Something went wrong", both inside the detail panel.
+- **Options considered:** Show the same "not found" message in the panel for both cases, send both to the app-wide 404 page, or handle a malformed id and an unknown character differently. Criteria: does the user care why the character is missing, should the list keep working, and where the "not found" check lives (loader / component / route error boundary). Reading: `docs/router.md`, data loading and error handling (`ErrorBoundary`).
+- **Decision & justification:** Same message in the panel via the route's error boundary, because "the list keeps working and the error only shows in the panel."
+- **Concepts explained:** An error thrown in a child route's loader is caught by the nearest `ErrorBoundary`, so the parent layout keeps rendering. `throw data(..., { status })` together with `isRouteErrorResponse` tells an expected 404 apart from real failures. Throwing in the loader narrows its return type, so the component gets a plain `Character`.
+- **TODO:** Drop the now-unneeded `?.` in `CharacterDetails` and rename its `data` variable. Unit tests for the detail route (found / invalid id / unknown id). Make list items links. Loading indicator for the detail panel.
+- **Follow-up (tests):** Added `fetchCharacter` tests (request URL, 500 → throws, 404 → `null`) with a typed single-character fixture `fakeCharacterResponse`. Fixed a wrong expected URL copied from the list test, a fake body of the wrong shape (an array instead of one character) and a duplicated `describe` block. 9 tests green.
+- **Follow-up (URL assertion):** The `fetchCharacter` URL check now compares the full URL exactly instead of `stringContaining`, which would also have accepted `/character/420` for id `42`.

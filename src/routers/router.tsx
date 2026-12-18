@@ -2,7 +2,8 @@ import { createBrowserRouter, replace, type RouteObject } from 'react-router';
 import { PATHS, DEFAULT_CHARACTERS_URL } from './paths';
 import Layout from '@/pages/Layout';
 import CharacterList from '@/pages/Characters';
-import { charactersLoader } from './loaders';
+import { characterLoader, charactersLoader } from './loaders';
+import CharacterDetails, { CharacterError } from '@/pages/CharacterDetails';
 
 const rootLoader = () => {
   throw replace(DEFAULT_CHARACTERS_URL);
@@ -20,7 +21,14 @@ export const routes: RouteObject[] = [
         path: PATHS.characters,
         Component: CharacterList,
         loader: charactersLoader,
-        children: [{ path: ':id', element: <div>Character Details</div> }],
+        children: [
+          {
+            path: ':id',
+            Component: CharacterDetails,
+            loader: characterLoader,
+            ErrorBoundary: CharacterError,
+          },
+        ],
       },
       {
         path: PATHS.about,

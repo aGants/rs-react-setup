@@ -1,18 +1,20 @@
-import { charactersLoader } from '@/routers/loaders';
 import { Outlet, useLoaderData } from 'react-router';
+import { charactersLoader } from '@/routers/loaders';
 
 const CharacterList = () => {
-  const data = useLoaderData<typeof charactersLoader>();
+  const characters = useLoaderData<typeof charactersLoader>();
   return (
-    <div>
+    <main>
       <h2>Character List</h2>
-      <Outlet />
-      <ul>
-        {data.results.map((character) => (
-          <li key={character.id}>{character.name}</li>
-        ))}
-      </ul>
-    </div>
+      <section className="main-section">
+        <ul className="list">
+          {characters.results.map((character) => (
+            <li key={character.id}>{character.name}</li>
+          ))}
+        </ul>
+        <Outlet />
+      </section>
+    </main>
   );
 };
 
