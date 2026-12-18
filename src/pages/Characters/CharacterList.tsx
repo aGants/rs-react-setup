@@ -6,8 +6,8 @@ const CharacterList = () => {
   return (
     <main>
       <h2>Character List</h2>
-      <section className="main-section">
-        <ul className="list">
+      <section className="characters-browser">
+        <ul className="characters-browser__list" aria-label="Characters list">
           {characters.results.map((character) => (
             <li key={character.id}>{character.name}</li>
           ))}

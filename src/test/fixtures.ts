@@ -5,7 +5,7 @@ export const fakeCharacterResponse: Character = {
   name: 'Rick',
   species: 'human',
   status: 'Alive',
-  gender: 'Female',
+  gender: 'Male',
   image: '',
 };
 

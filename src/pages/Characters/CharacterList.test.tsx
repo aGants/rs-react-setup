@@ -1,17 +1,11 @@
-import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { routes } from '@/routers/router';
+import { screen } from '@testing-library/react';
+
+import { renderAt } from '@/test/helper';
 
 import { fetchCharacters } from '@/api/characters';
 import { fakeCharactersResponse } from '@/test/fixtures';
 
 vi.mock('@/api/characters');
-
-const renderAt = (url: string) => {
-  const router = createMemoryRouter(routes, { initialEntries: [url] });
-  render(<RouterProvider router={router} />);
-  return router;
-};
 
 describe('CharacterList', () => {
   beforeEach(() => {

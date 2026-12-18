@@ -9,9 +9,7 @@ const Layout = () => {
         <NavLink to={PATHS.characters}>Characters</NavLink>
         <NavLink to={PATHS.about}>About</NavLink>
       </nav>
-      <main>
-        <Outlet />
-      </main>
+      <Outlet />
     </>
   );
 };
