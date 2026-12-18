@@ -1,7 +1,8 @@
-import { within } from '@testing-library/react';
+import { within, screen } from '@testing-library/react';
 import { fetchCharacter, fetchCharacters } from '@/api/characters';
 import { fakeCharacterResponse, fakeCharactersResponse } from '@/test/fixtures';
 import { renderAt, findPanel, getList } from '@/test/helper';
+import { userEvent } from '@testing-library/user-event';
 
 vi.mock('@/api/characters');
 
@@ -74,5 +75,17 @@ describe('Character Details errors', () => {
 
     expect(within(getList()).getByText('Rick')).toBeInTheDocument();
     expect(within(panel).getByText('Something went wrong')).toBeInTheDocument();
+  });
+});
+
+describe('Character Details close', () => {
+  it('closes the details on close click and keeps the query', async () => {
+    const router = renderAt('/characters/42?page=2');
+    await findPanel();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Close details' }));
+
+    expect(router.state.location).toMatchObject({ pathname: '/characters', search: '?page=2' });
+    expect(screen.queryByRole('region', { name: 'Character details' })).not.toBeInTheDocument();
   });
 });

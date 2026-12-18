@@ -5,7 +5,11 @@ const CharacterError = () => {
   const error = useRouteError();
   const isNotFound = isRouteErrorResponse(error) && error.status === 404;
 
-  return <DetailsPanel>{isNotFound ? 'Character not found' : 'Something went wrong'}</DetailsPanel>;
+  return (
+    <DetailsPanel>
+      <p>{isNotFound ? 'Character not found' : 'Something went wrong'}</p>
+    </DetailsPanel>
+  );
 };
 
 export default CharacterError;
