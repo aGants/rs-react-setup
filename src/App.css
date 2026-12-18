@@ -25,6 +25,18 @@ a.active {
   text-decoration: underline;
 }
 
+.visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* Character  */
+
 .characters-browser {
   display: flex;
   gap: 24px;
@@ -54,4 +66,66 @@ a.active {
 .characters-browser__details img {
   max-width: 100%;
   border-radius: 8px;
+}
+
+.characters-browser__details dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.characters-browser__details dt {
+  color: #666;
+}
+
+.characters-browser__details dd {
+  margin: 0;
+}
+
+/* SKELETON */
+
+.skeleton-wrapper {
+  display: block;
+}
+
+.skeleton {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
+  background-size: 200% 100%;
+  width: 40%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.skeleton--title {
+  height: 1.5rem;
+  width: 60%;
+  margin: 20px 0;
+}
+
+.skeleton--image {
+  margin-bottom: 16px;
+  height: 300px;
+  width: 300px;
+}
+
+.skeleton--line {
+  height: 1lh;
+  margin-bottom: 8px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }
