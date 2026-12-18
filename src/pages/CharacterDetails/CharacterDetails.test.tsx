@@ -33,6 +33,16 @@ describe('Character Details', () => {
 
     expect(within(getList()).getByText('Rick')).toBeInTheDocument();
   });
+
+  it('does not refetch details when only the query changes', async () => {
+    const router = renderAt('/characters/42?page=1');
+    await findPanel();
+
+    await router.navigate('/characters/42?page=2');
+
+    expect(fetchCharacters).toHaveBeenCalledTimes(2);
+    expect(fetchCharacter).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Character Details errors', () => {

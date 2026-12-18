@@ -11,3 +11,11 @@ export const renderAt = (url: string) => {
 export const findPanel = () => screen.findByRole('region', { name: 'Character details' });
 
 export const getList = () => screen.getByRole('list', { name: 'Characters list' });
+
+export const createDeferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+};
