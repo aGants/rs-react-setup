@@ -1,17 +1,18 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 
-import { renderAt } from '@/test/helper';
+import { fetchCharacters, fetchCharacter } from '@/api/characters';
 
-import { fetchCharacters } from '@/api/characters';
-import { fakeCharactersResponse } from '@/test/fixtures';
+import { renderAt, findPanel, getList } from '@/test/helper';
+import { fakeCharactersResponse, fakeCharacterResponse } from '@/test/fixtures';
 
 vi.mock('@/api/characters');
 
-describe('CharacterList', () => {
-  beforeEach(() => {
-    vi.mocked(fetchCharacters).mockResolvedValue(fakeCharactersResponse);
-  });
+beforeEach(() => {
+  vi.mocked(fetchCharacters).mockResolvedValue(fakeCharactersResponse);
+});
 
+describe('Character List', () => {
   it('shows characters list', async () => {
     renderAt('/characters?page=1');
 
@@ -33,5 +34,35 @@ describe('CharacterList', () => {
 
     await screen.findByText('Rick');
     expect(router.state.location.search).toBe('?page=1&search=rick');
+  });
+});
+
+describe('Character List links', () => {
+  beforeEach(() => {
+    vi.mocked(fetchCharacter).mockResolvedValue(fakeCharacterResponse);
+  });
+
+  it('opens character details on click', async () => {
+    const router = renderAt('/characters?page=1&search=rick');
+
+    const link = await screen.findByRole('link', { name: 'Rick' });
+    await userEvent.click(link);
+
+    expect(router.state.location).toMatchObject({
+      pathname: '/characters/42',
+      search: '?page=1&search=rick',
+    });
+  });
+
+  it('marks the selected character as active', async () => {
+    renderAt('/characters/42');
+
+    await findPanel();
+
+    const activeCharacter = within(getList()).getByRole('link', { name: 'Rick' });
+    const notActiveCharacter = within(getList()).getByRole('link', { name: 'Morty' });
+
+    expect(activeCharacter).toHaveAttribute('aria-current', 'page');
+    expect(notActiveCharacter).not.toHaveAttribute('aria-current');
   });
 });

@@ -1,12 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { within } from '@testing-library/react';
 import { fetchCharacter, fetchCharacters } from '@/api/characters';
 import { fakeCharacterResponse, fakeCharactersResponse } from '@/test/fixtures';
-import { renderAt } from '@/test/helper';
+import { renderAt, findPanel, getList } from '@/test/helper';
 
 vi.mock('@/api/characters');
-
-const findPanel = () => screen.findByRole('region', { name: 'Character details' });
-const getList = () => screen.getByRole('list', { name: 'Characters list' });
 
 beforeEach(() => {
   vi.clearAllMocks();
