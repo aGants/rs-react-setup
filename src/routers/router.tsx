@@ -27,6 +27,12 @@ export const routes: RouteObject[] = [
             Component: CharacterDetails,
             loader: characterLoader,
             ErrorBoundary: CharacterError,
+            shouldRevalidate: ({ currentParams, nextParams, defaultShouldRevalidate }) => {
+              if (currentParams.id === nextParams.id) {
+                return false;
+              }
+              return defaultShouldRevalidate;
+            },
           },
         ],
       },

@@ -1,9 +1,21 @@
-import { NavLink, Outlet, useLoaderData, useLocation } from 'react-router';
+import { NavLink, Outlet, useLoaderData, useLocation, useNavigation } from 'react-router';
 import { charactersLoader } from '@/routers/loaders';
+import { CharacterLoading } from '@/pages/CharacterDetails';
+import { PATHS } from '@/routers/paths';
 
 const CharacterList = () => {
   const characters = useLoaderData<typeof charactersLoader>();
   const location = useLocation();
+  const navigation = useNavigation();
+
+  const nextPath = navigation.location?.pathname;
+
+  const isDetailsLoading =
+    navigation.state === 'loading' &&
+    nextPath !== undefined &&
+    nextPath.startsWith(`${PATHS.characters}/`) &&
+    nextPath !== location.pathname;
+
   return (
     <main>
       <h2>Character List</h2>
@@ -17,7 +29,7 @@ const CharacterList = () => {
             </li>
           ))}
         </ul>
-        <Outlet />
+        {isDetailsLoading ? <CharacterLoading /> : <Outlet />}
       </section>
     </main>
   );

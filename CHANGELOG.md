@@ -125,3 +125,21 @@
 - **Concepts explained:** A relative `to` resolves against the route the link is rendered in, not the current URL. The student explained it back: "it's read from the component's route". So `to="42"` inside `CharacterList` gives `/characters/42` even when `/characters/7` is open. An active `NavLink` gets `aria-current="page"`, which a test can check without relying on the CSS class.
 - **TODO:** Loading indicator for the detail panel.
 - **Follow-up (tests):** The navigation test was renamed to `opens character details on click` and moved into a `Character List links` block. Added `marks the selected character as active`: on `/characters/42`, "Rick" has `aria-current="page"` and "Morty" doesn't. 17 tests green.
+
+## 2026-12-18 — Styling approach
+
+- **Did:** Kept plain CSS in `App.css`, with no preprocessor and no new dependency.
+- **Options considered:** Plain CSS vs Sass vs CSS Modules (or a mix). The task forbids component libraries but says nothing about styling tools. Criteria: which concrete problem in `App.css` a tool would solve (nesting, variables, class name clashes), what native CSS already covers, and whether the added dependency can be defended. Reading: Vite docs, _Features → CSS_.
+- **Decision & justification:** Plain CSS. In the student's words: native nesting and custom properties are enough.
+- **Concepts explained:** Sass is a preprocessor, not a component library. Vite compiles `.scss` once `sass` is installed and supports `*.module.css` out of the box.
+- **TODO:** —
+
+## 2026-12-18 — Detail panel loading indicator
+
+- **Did:** `CharacterList` reads `useNavigation()`. While a navigation to `/characters/...` is loading, it renders a `CharacterLoading` skeleton in place of `<Outlet />`: an `<output>` with visually hidden "Loading…" text, `aria-hidden` skeleton blocks, a shimmer animation that is turned off under `prefers-reduced-motion`. `CharacterDetails` now shows the image, name, status, gender and species in a `<dl>`. 17 tests green, lint clean.
+- **Options considered:** `useNavigation()` (where to call it, how to tell detail loading from list loading) vs deferred data (`<Await>` + `<Suspense>`) vs `HydrateFallback`. Criteria: where the indicator appears, stale character vs empty panel during loading, rapid clicks, how to test it with RTL. Reading: `docs/router.md`, pending UI (`useNavigation`, `Await`).
+- **Decision & justification:** `useNavigation` in the list, with a skeleton in the panel. In the student's words: so the skeleton shows only in the panel and the list stays untouched. `shouldRevalidate` on the `:id` route: to avoid unnecessary requests.
+- **Concepts explained:** `shouldRevalidate` controls whether a route's loader runs again on navigation. A deferred promise lets a test catch the moment a request is still in flight. Checking that something is absent proves nothing unless the test first waits for the state where it could appear. The student explained it back: "without `waitFor` the check would pass before loading even starts".
+- **TODO:** —
+- **Follow-up (tests):** The module-level `resolveCharacter` was replaced by a shared `createDeferred<T>()` helper in `src/test/helper.tsx`. New test: when only the query changes, there is no `status` role while the navigation is `loading` (the list's `fetchCharacters` is held pending). Both new tests fail when their code is removed (`shouldRevalidate`, the `nextPath !== location.pathname` check). 20 tests green, lint and `tsc` clean.
+- **Follow-up:** The condition now checks `nextPath.startsWith(`${PATHS.characters}/`)` and `nextPath !== location.pathname`, so a change to the query alone doesn't show the skeleton. Added `shouldRevalidate` to the `:id` route: it skips refetching the character when `id` is unchanged. New tests: the skeleton (`role="status"`) shows while a manually resolved `fetchCharacter` promise is pending and disappears once the character renders; a change to the query alone refetches the list but not the character. 19 tests green, lint clean.
