@@ -1,4 +1,13 @@
-import type { CharactersResponse } from '@/api/types';
+import type { Character, CharactersResponse } from '@/api/types';
+
+export const fakeCharacterResponse: Character = {
+  id: 42,
+  name: 'Rick',
+  species: 'human',
+  status: 'Alive',
+  gender: 'Female',
+  image: '',
+};
 
 export const fakeCharactersResponse: CharactersResponse = {
   info: {
@@ -6,14 +15,5 @@ export const fakeCharactersResponse: CharactersResponse = {
     next: null,
     prev: null,
   },
-  results: [
-    {
-      id: 1,
-      name: 'Rick',
-      species: 'human',
-      status: 'Alive',
-      gender: 'Female',
-      image: '',
-    },
-  ],
+  results: [fakeCharacterResponse],
 };
