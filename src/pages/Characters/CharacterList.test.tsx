@@ -83,6 +83,12 @@ describe('Character List links', () => {
     expect(activeCharacter).toHaveAttribute('aria-current', 'page');
     expect(notActiveCharacter).not.toHaveAttribute('aria-current');
   });
+});
+
+describe('Character List details loading', () => {
+  beforeEach(() => {
+    vi.mocked(fetchCharacter).mockResolvedValue(fakeCharacterResponse);
+  });
 
   it('does not show the skeleton when only the query changes', async () => {
     const router = renderAt('/characters/42?page=1');
@@ -100,5 +106,27 @@ describe('Character List links', () => {
 
     resolve(fakeCharactersResponse);
     await navigation;
+  });
+
+  it('closes the details while they are loading and ignores the late response', async () => {
+    const { promise, resolve } = createDeferred<Character>();
+    vi.mocked(fetchCharacter).mockReturnValue(promise);
+
+    const router = renderAt('/characters?page=2&search=rick');
+    await userEvent.click(await screen.findByRole('link', { name: 'Rick' }));
+    await screen.findByRole('status');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Close details' }));
+    resolve(fakeCharacterResponse);
+
+    await waitFor(() => {
+      expect(router.state.navigation.state).toBe('idle');
+    });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Character details' })).not.toBeInTheDocument();
+    expect(router.state.location).toMatchObject({
+      pathname: '/characters',
+      search: '?page=2&search=rick',
+    });
   });
 });

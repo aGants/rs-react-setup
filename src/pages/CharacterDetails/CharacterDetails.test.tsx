@@ -80,12 +80,29 @@ describe('Character Details errors', () => {
 
 describe('Character Details close', () => {
   it('closes the details on close click and keeps the query', async () => {
-    const router = renderAt('/characters/42?page=2');
+    const router = renderAt('/characters/42?page=2&search=rick');
     await findPanel();
 
     await userEvent.click(screen.getByRole('link', { name: 'Close details' }));
 
-    expect(router.state.location).toMatchObject({ pathname: '/characters', search: '?page=2' });
+    expect(router.state.location).toMatchObject({
+      pathname: '/characters',
+      search: '?page=2&search=rick',
+    });
+    expect(screen.queryByRole('region', { name: 'Character details' })).not.toBeInTheDocument();
+  });
+
+  it('closes the error panel and keeps the query', async () => {
+    const router = renderAt('/characters/abc?page=2&search=rick');
+    const panel = await findPanel();
+    expect(within(panel).getByText('Character not found')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Close details' }));
+
+    expect(router.state.location).toMatchObject({
+      pathname: '/characters',
+      search: '?page=2&search=rick',
+    });
     expect(screen.queryByRole('region', { name: 'Character details' })).not.toBeInTheDocument();
   });
 });
