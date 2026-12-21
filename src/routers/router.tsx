@@ -4,6 +4,8 @@ import Layout from '@/pages/Layout';
 import CharacterList from '@/pages/Characters';
 import { characterLoader, charactersLoader } from './loaders';
 import CharacterDetails, { CharacterError } from '@/pages/CharacterDetails';
+import About from '@/pages/About';
+import NotFound from '@/pages/NotFound';
 
 const rootLoader = () => {
   throw replace(DEFAULT_CHARACTERS_URL);
@@ -38,11 +40,11 @@ export const routes: RouteObject[] = [
       },
       {
         path: PATHS.about,
-        element: <div>About</div>,
+        Component: About,
       },
       {
         path: '*',
-        element: <div>Not Found</div>,
+        Component: NotFound,
       },
     ],
   },
