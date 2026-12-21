@@ -181,3 +181,24 @@
 - **Decision & justification (empty result):** When `totalPages` is 0, the pagination isn't rendered at all — in the student's words: "with 0 pages I don't show the pagination at all."
 - **Follow-up (tests):** New `Pagination.test.tsx`. _Pagination link_: Next keeps `search`; a page change keeps `/characters/42` open and calls `fetchCharacter` only once. _Pagination edges_: no Previous link on the first page, no Next link on the last, no pagination when `pages` is 0. Disabling `shouldRevalidate` fails the "keeps the details open" test (2 calls instead of 1). `clearMocks: true` added to the Vitest config in place of a per-file `vi.clearAllMocks()`, so call counts no longer depend on the order of tests. Tests stay next to their components. 30 tests green, lint and `tsc` clean.
 - **Concepts explained (tests):** Without clearing mocks between tests, a call-count assertion depends on what earlier tests in the file did.
+
+## 2026-12-21 — Deploy
+
+- **Did:** Deployed to Vercel. `vercel.json` rewrites every path to `/index.html` (SPA fallback), so reloads and direct visits to nested URLs work.
+- **Options considered:** GitHub Pages, Netlify or Vercel, as listed in `docs/TASK.md` (Technical Requirements). Criterion: how each host is configured to fall back to `index.html`.
+- **Decision & justification:** Declined by student — chose Vercel but gave no reason. Justification still owed.
+- **Concepts explained:** —
+- **TODO:** Check `/abc` on production (should be the app's 404 inside `Layout`, not the host's). Add the live link to the PR description.
+
+## 2026-12-21 — Search
+
+- **Did:** `SearchForm` (`<search>` + React Router `<Form method="get" action="/characters">`): a labelled `type="search"` input with `key={search}` and `defaultValue={search}`, a hidden `page=1` field, and a submit button. `charactersLoader` also returns `search`. With no results, `CharacterList` shows "No characters found (for "…")." in place of the list. CSS for the form, the pagination and the empty state. Tests (`SearchForm.test.tsx`): the search goes into the URL with `page=1` and calls `fetchCharacters(1, 'rick', …)`; the search closes an open detail; "back" restores the previous query in the field; the empty-state message. 34 tests green, lint and `tsc` clean. The code was written before these decisions were logged; the justifications were given afterwards.
+- **Options considered:** Trigger: `<Form method="get">` on submit vs own `onSubmit` + `setSearchParams`/`navigate` vs search as you type with debounce. Page reset: hidden `page=1` field vs in a handler. Open detail: search to `/characters` (closes) vs the current pathname (keeps). Field vs URL: controlled input from the URL vs `key` on the input vs leave it. Empty result vs `?page=99`: tell them apart or not. Criteria: requests and history entries per search, what "back" does, code and tests (fake timers for debounce), whether the selected character is in the new list, what the field shows after "back". Reading: `docs/router.md`, _Hooks_ (`useSearchParams`); React Router `<Form>` (`method="get"`).
+- **Decision & justification:**
+  - `<Form method="get">` on submit: "one request and one history entry per search, 'back' returns to the previous query, Enter works without extra code, and it can be tested without fake timers."
+  - Hidden `page=1`: "not for the reset — without it the loader would redirect to `page=1` anyway — but to avoid that redirect: the `replace` in the loader overwrites the history entry, and 'back' after a search no longer returns to the previous query."
+  - `action="/characters"`: "a new search is a new list, and the selected character may not be in it, so the card closes; with pagination the list is the same, only the page changes, so there it stays."
+  - `key={search}`: "`defaultValue` is read only on the first render, and `key={search}` recreates the field when `search` in the URL changes, so after 'back' the field shows the previous query again, in one line, without its own state and a sync effect."
+  - One message for an empty search and `?page=99` (closes the earlier Deferred): "for the user the difference doesn't matter, there is nothing to look at in both cases, and you can't tell them apart without an extra request: the API answers 404 in both."
+- **Concepts explained:** Removing the hidden `page` field leaves the reset test green but fails the "back" test: a loader `replace` redirect overwrites the previous history entry. The student worked this out from the failing test.
+- **TODO:** An empty submit gives `?search=&page=1` (undecided). Drop the leftover `async`/`await` inside `waitFor` in the "back" test. E2E (Feature 9). PR with the live link.

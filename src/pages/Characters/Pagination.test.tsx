@@ -72,7 +72,7 @@ describe('Pagination edges', () => {
     await waitFor(() => {
       expect(router.state.navigation.state).toBe('idle');
     });
-    expect(await screen.findByRole('list', { name: 'Characters list' })).toBeInTheDocument();
+    expect(await screen.findByText('No characters found.')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
   });
 });

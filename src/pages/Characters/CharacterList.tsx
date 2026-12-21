@@ -3,9 +3,10 @@ import { charactersLoader } from '@/routers/loaders';
 import { CharacterLoading } from '@/pages/CharacterDetails';
 import { PATHS } from '@/routers/paths';
 import Pagination from './Pagination';
+import SearchForm from './SearchForm';
 
 const CharacterList = () => {
-  const { characters, page } = useLoaderData<typeof charactersLoader>();
+  const { characters, page, search } = useLoaderData<typeof charactersLoader>();
   const location = useLocation();
   const navigation = useNavigation();
 
@@ -20,16 +21,21 @@ const CharacterList = () => {
   return (
     <>
       <h2>Character List</h2>
+      <SearchForm search={search} />
       <section className="characters-browser">
-        <ul className="characters-browser__list" aria-label="Characters list">
-          {characters.results.map((character) => (
-            <li key={character.id}>
-              <NavLink to={{ pathname: String(character.id), search: location.search }}>
-                {character.name}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+        {characters.results.length === 0 ? (
+          <p className="empty-state">No characters found{search ? ` for "${search}"` : ''}.</p>
+        ) : (
+          <ul className="characters-browser__list" aria-label="Characters list">
+            {characters.results.map((character) => (
+              <li key={character.id}>
+                <NavLink to={{ pathname: String(character.id), search: location.search }}>
+                  {character.name}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        )}
         {isDetailsLoading ? <CharacterLoading /> : <Outlet />}
       </section>
       <Pagination page={page} totalPages={characters.info.pages} />

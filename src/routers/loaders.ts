@@ -20,7 +20,7 @@ export const charactersLoader = async ({ request }: LoaderFunctionArgs) => {
   }
 
   const characters = await fetchCharacters(page, search, request.signal);
-  return { characters, page };
+  return { characters, page, search };
 };
 
 export const characterLoader = async ({ params, request }: LoaderFunctionArgs) => {

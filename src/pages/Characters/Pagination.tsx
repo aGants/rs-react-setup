@@ -17,7 +17,7 @@ const Pagination = ({ page, totalPages }: PaginationProps) => {
   if (totalPages === 0) return null;
 
   return (
-    <nav aria-label="Pagination">
+    <nav aria-label="Pagination" className="pagination">
       {page > 1 ? <Link to={pageTo(page - 1)}>Previous</Link> : <span>Previous</span>}
       <span>
         Page {page} of {totalPages}
