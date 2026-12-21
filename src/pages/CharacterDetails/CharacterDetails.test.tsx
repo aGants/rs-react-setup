@@ -7,8 +7,6 @@ import { userEvent } from '@testing-library/user-event';
 vi.mock('@/api/characters');
 
 beforeEach(() => {
-  vi.clearAllMocks();
-
   vi.mocked(fetchCharacters).mockResolvedValue(fakeCharactersResponse);
   vi.mocked(fetchCharacter).mockResolvedValue(fakeCharacterResponse);
 });

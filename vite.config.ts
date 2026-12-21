@@ -22,6 +22,7 @@ export default defineConfig({
   plugins: [react(), tsconfigPaths()],
   test: {
     globals: true,
+    clearMocks: true,
     environment: 'jsdom',
     setupFiles: './vitest.setup.ts',
     css: true,

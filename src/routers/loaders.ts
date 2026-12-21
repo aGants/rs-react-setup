@@ -8,7 +8,7 @@ const parseNumber = (raw: string | null): number | null => {
   return page;
 };
 
-export const charactersLoader = ({ request }: LoaderFunctionArgs) => {
+export const charactersLoader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url);
   const page = parseNumber(url.searchParams.get('page'));
 
@@ -19,7 +19,8 @@ export const charactersLoader = ({ request }: LoaderFunctionArgs) => {
     throw replace(`${url.pathname}${url.search}`);
   }
 
-  return fetchCharacters(page, search, request.signal);
+  const characters = await fetchCharacters(page, search, request.signal);
+  return { characters, page };
 };
 
 export const characterLoader = async ({ params, request }: LoaderFunctionArgs) => {

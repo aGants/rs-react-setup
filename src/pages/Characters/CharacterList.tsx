@@ -2,9 +2,10 @@ import { NavLink, Outlet, useLoaderData, useLocation, useNavigation } from 'reac
 import { charactersLoader } from '@/routers/loaders';
 import { CharacterLoading } from '@/pages/CharacterDetails';
 import { PATHS } from '@/routers/paths';
+import Pagination from './Pagination';
 
 const CharacterList = () => {
-  const characters = useLoaderData<typeof charactersLoader>();
+  const { characters, page } = useLoaderData<typeof charactersLoader>();
   const location = useLocation();
   const navigation = useNavigation();
 
@@ -31,6 +32,7 @@ const CharacterList = () => {
         </ul>
         {isDetailsLoading ? <CharacterLoading /> : <Outlet />}
       </section>
+      <Pagination page={page} totalPages={characters.info.pages} />
     </>
   );
 };
