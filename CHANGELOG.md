@@ -39,3 +39,35 @@
 - **Decision & justification:** —
 - **Concepts explained:** Why a component that uses `useSelector` needs a Provider in tests as well as in `main.tsx`.
 - **TODO:** Merge duplicate imports in `App.tsx`; move `CartBadge` to its own file. Next session: decide whether products live in the store (`createAsyncThunk` vs fetching in a component). Router and persistence decisions are still open, to be decided at their steps.
+
+## 2026-12-23 — CartBadge in its own file, `@/` alias
+
+- **Did:** Student moved `CartBadge` to `src/components/CartBadge/CartBadge.tsx`. The first try copied the component and left the old one in `App.tsx`, so the new file wasn't used even though the checks were green; fixed by removing the copy and importing the new file. Merged duplicate imports in `App.tsx`. Added the `@/*` → `./src/*` alias in `tsconfig.json` `paths` and turned on `resolve.tsconfigPaths` in `vite.config.ts`; all imports in `App.tsx` now use `@/`. Lint, format, tests and build are green.
+- **Options considered:** Folder layout: flat `components/X.tsx` vs a folder per component vs folders by feature (the store already sits in its own folder, so the project is grouped by layer). Export style: named vs default (who picks the name at import, rename and search in the IDE, several exports from one file, `React.lazy` expects a default).
+- **Decision & justification:** A folder per component (chosen, no reason given). Default export — Declined by student: first justified named export ("so the name is the same everywhere"), the code ended up as default, then chose to keep default without a new reason. Justification still owed.
+- **Concepts explained:** Vite 8 reads `paths` from tsconfig itself, so the alias is defined in one place and Vitest picks it up through the Vite config; TS 7 has no `baseUrl`. Moving a component vs copying it: green checks don't prove the new file is used.
+- **TODO:** Use one export style for all new components. Next: decide whether products live in the store.
+
+## 2026-12-23 — Products live in the store
+
+- **Did:** Decision only, no code yet.
+- **Options considered:** A `products` slice with loading through `createAsyncThunk` (loading/error status in the store) vs fetching in a component (`useEffect` + `useState` or a custom hook). Key question: where does the cart flyout get prices, given that the cart stores only `id → quantity`. Reading: `docs/state-management.md` → `createAsyncThunk`, Questions to weigh.
+- **Decision & justification:** Store (option A) — "the flyout gets prices from the store; with B I'd have to pass props down and end up with prop drilling".
+- **Concepts explained:** —
+- **TODO:** Product type and products state shape; data source (FakeStore API vs local `products.json`).
+
+## 2026-12-23 — Products data source and first draft of productsSlice
+
+- **Did:** Student drafted `src/store/productsSlice.ts`: `Product` type (`id`, `title`, `price`, `image`), state `{ items: Product[], status, error }`, an empty slice and `selectProduct`. Review found: `status: 'idle'` and `error: null` are literal types that allow only one value; `selectProduct` reads `state.cart.items` instead of products; the slice isn't added to the store yet; the unused `PayloadAction` import breaks `pnpm build` and `pnpm lint`.
+- **Options considered:** FakeStore API vs a local `products.json`. Criteria: whether real network loading (loading/error states to show and test) is needed, and how to swap the data in unit and E2E tests.
+- **Decision & justification:** Local `products.json` — "I don't have much time for the task; if I have time left I'll switch to FakeStore API".
+- **Concepts explained:** —
+- **TODO:** How `products.json` gets loaded (static import vs fetch from `public/`), which decides whether `status`/`error` and `createAsyncThunk` are needed; array vs keyed by id for products; fix the selector and register the slice in the store.
+
+## 2026-12-23 — productsSlice: static import, array of products
+
+- **Did:** Student put `products.json` in `src/data/` (6 products), imports it statically into `productsSlice.ts` as `initialState`, and removed `status`/`error`. Renamed the selector to `selectProducts` (it reads `state.products.items`), registered the slice in `makeStore`, and removed the unused import. Build, lint, format and tests are green.
+- **Options considered:** Static `import` of the JSON vs `fetch('/products.json')` from `public/` (only a real request can be loading or fail, so only that needs `status`/`error`/`createAsyncThunk`; which one is closer to a later move to FakeStore). Products as an array vs an object keyed by id (the list needs order; the flyout looks up prices by id).
+- **Decision & justification:** Static import — "simpler, the data is there right away". Array — "for the order in the list".
+- **Concepts explained:** Literal types (`'idle'`, `null`) allow only one value; TypeScript checks the JSON against `Product` through `initialState`.
+- **TODO:** Next session: `ProductList` / `ProductCard` with add / remove / change quantity, replacing the temporary buttons in `App.tsx`. At the flyout step: how to get prices by id from the array (lookup cost, a memoized selector). Still open, to be decided at their steps: router, theme in Context vs store (written rationale), cart persistence approach, unit testing strategy, E2E scope and structure — Unresolved (not student's call), not reached this session.

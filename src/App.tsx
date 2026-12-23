@@ -1,14 +1,7 @@
-import { useAppDispatch } from './store/hooks';
-import { add } from './store/cartSlice';
+import { useAppDispatch } from '@/store/hooks';
+import { add } from '@/store/cartSlice';
 
-import { useAppSelector } from './store/hooks';
-import { selectCartCount } from './store/cartSlice';
-
-export const CartBadge = () => {
-  const cartCount = useAppSelector(selectCartCount);
-
-  return <p>Cart: {cartCount}</p>;
-};
+import CartBadge from '@/components/CartBadge/CartBadge';
 
 export const App = () => {
   const dispatch = useAppDispatch();
