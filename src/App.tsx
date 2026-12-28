@@ -1,8 +1,9 @@
 import { NavLink, Route, Routes } from 'react-router';
 
-import ProductList from '@/components/ProductList/ProductList';
 import CartFlyout from '@/components/CartFlyout/CartFlyout';
-import About from '@/components/About/About';
+
+import ProductList from '@/pages/About/ProductList/ProductList';
+import About from '@/pages/About/About';
 
 export const App = () => {
   return (
