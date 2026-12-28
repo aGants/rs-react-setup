@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "Fjallraven Foldsack Backpack",
+    "price": 109.95,
+    "image": "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png"
+  },
+  {
+    "id": 2,
+    "title": "Slim Fit T-Shirt",
+    "price": 22.3,
+    "image": "https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_t.png"
+  },
+  {
+    "id": 3,
+    "title": "Cotton Jacket",
+    "price": 55.99,
+    "image": "https://fakestoreapi.com/img/71li-ujtlUL._AC_UX679_t.png"
+  },
+  {
+    "id": 6,
+    "title": "Solid Gold Petite Micropave",
+    "price": 168,
+    "image": "https://fakestoreapi.com/img/61sbMiUnoGL._AC_UL640_QL65_ML3_t.png"
+  },
+  {
+    "id": 9,
+    "title": "WD 2TB External Hard Drive",
+    "price": 64,
+    "image": "https://fakestoreapi.com/img/61IBBVJvSDL._AC_SY879_t.png"
+  },
+  {
+    "id": 17,
+    "title": "Striped Rain Jacket",
+    "price": 39.99,
+    "image": "https://fakestoreapi.com/img/71HblAHs5xL._AC_UY879_-2t.png"
+  }
+]
