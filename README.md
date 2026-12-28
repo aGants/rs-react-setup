@@ -12,6 +12,21 @@ A pre-configured starter for **Task 3** of the RS School React course (AI era). 
   `CLAUDE.md`).
 - 📝 **Your decision log:** [`CHANGELOG.md`](./CHANGELOG.md) — **mandatory** (missing = -90 points).
 
+## Context vs store
+
+- **Theme is in Context** because it rarely changes: a user picks the theme they like and usually
+  leaves it alone. Only `ThemeToggle` reads it; the rest of the app changes its colors through CSS
+  variables, without re-rendering.
+- **The cart is in the store** because it is the main feature of the app: users constantly add
+  items, change quantities and delete them.
+- **Why not keep the cart in Context?** With Context, you subscribe to the whole value at once, so
+  one click on "+" re-renders every component that reads the cart: all 6 cards, `CartBadge` and
+  `CartFlyout`. With the store, each card subscribes only to its own quantity, so the same click
+  re-renders just that card, `CartBadge` and `CartFlyout`. The other 5 cards get the same number
+  from `selectItemQuantity` and are skipped.
+- **Would `React.memo` help?** No. It only compares props: "same props, so skip the re-render".
+  A context change bypasses props and arrives through `useContext`, so the card would still
+
 ## How to use this repo
 
 1. **Create your own repository from the `rs-react-setup` template:** on GitHub, click **Use this template →

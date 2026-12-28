@@ -17,8 +17,9 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router';
 
-import { store } from './store/store.ts';
-import { App } from './App.tsx';
+import { store } from '@/store/store.ts';
+import { App } from '@/App.tsx';
+import { ThemeProvider } from '@/context/ThemeContext.tsx';
 
 import './index.css';
 
@@ -30,9 +31,11 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <Provider store={store}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <ThemeProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ThemeProvider>
     </Provider>
   </StrictMode>,
 );
