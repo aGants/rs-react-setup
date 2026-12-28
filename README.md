@@ -25,7 +25,7 @@ A pre-configured starter for **Task 3** of the RS School React course (AI era). 
   re-renders just that card, `CartBadge` and `CartFlyout`. The other 5 cards get the same number
   from `selectItemQuantity` and are skipped.
 - **Would `React.memo` help?** No. It only compares props: "same props, so skip the re-render".
-  A context change bypasses props and arrives through `useContext`, so the card would still
+  A context change bypasses props and arrives through `useContext`, so the card would still re-render.
 
 ## How to use this repo
 
