@@ -87,3 +87,11 @@
 - **Decision & justification:** Walk the products — "no need to look up the price by id, and unknown ids don't break the total". Plain selector, no memoization — "it returns a number and is fast; if it returned an array, memoization would be needed".
 - **Concepts explained:** A primitive result passes `===`, so the flyout doesn't re-render while the total stays the same; `createSelector` also skips the recalculation itself, which only matters for heavy computations or results that are new arrays or objects. Green checks didn't catch the wrong selector because the flyout has no test yet.
 - **TODO:** Commit. Next: the router decision (what "persists across navigation" requires). Later: a unit test for `selectCartTotal` and the flyout.
+
+## 2026-12-28 — Routing: React Router, Products and About pages
+
+- **Did:** Student installed `react-router`, wrapped `App` in `BrowserRouter` in `main.tsx` and in `MemoryRouter` in the App test, added a `<nav aria-label="Main">` with `NavLink`s and two routes: `/` (`ProductList`) and `/about` (new `About` component). `CartFlyout` stays in the header outside `<Routes>`, so it isn't unmounted on navigation. Lint, format, tests and build are green. The code was written before the decision was logged; the justification was given afterwards.
+- **Options considered:** React Router vs TanStack Router vs no router. Criteria: what "persists across navigation" (Feature 4) needs, setup cost vs what's already known from the Routing task, fit with the rest of the stack. Then browser vs hash history: who answers a direct request or a reload on `/about` (the host, not React). Reading: `docs/router.md`.
+- **Decision & justification:** React Router — "quick and simple to set up, we've already done it all". `BrowserRouter` — "normal URLs without `#`; direct links and F5 are handled by the host, so Vercel needs a rewrite to `index.html`".
+- **Concepts explained:** `MemoryRouter` in tests because there's no real address bar; a component outside `<Routes>` stays mounted across navigation, and the cart survives anyway because it lives in the store; on a static host a deep link is a request for a file that doesn't exist, hence the SPA fallback.
+- **TODO:** Commit. At the deploy step: Vercel rewrite to `index.html`. Next: theme via Context (Feature 5) and the written context-vs-store rationale (Feature 6).
