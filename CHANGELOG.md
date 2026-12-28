@@ -119,3 +119,27 @@
 - **Decision & justification:** `store.subscribe` — "everything else is overkill". Filtering unknown ids — "they don't break the total, but they break the badge: `{ "999": 3 }` would show Cart: 3 and Total: $0.00, and the item can't be removed because it has no card".
 - **Concepts explained:** `Object.entries` on a value narrowed to `object` returns `any` values, which slips past `unknown`; synchronous rehydration means no empty-cart flash on load; `subscribe` fires on every dispatch, even when the cart didn't change.
 - **TODO:** Commit. Open question: the validation imports `products.json` directly — what changes in `cartStorage` after a move to FakeStore API. Optional: skip the write when `items` is the same object. Next: unit testing strategy (Feature 8).
+
+## 2026-12-28 — Theme saved in localStorage
+
+- **Did:** Student added `loadTheme` to `ThemeContext.tsx`: a saved `'light'`/`'dark'` wins, otherwise `prefers-color-scheme` decides, and storage errors fall back to light; it's passed to `useState` as a lazy initializer. `toggleTheme` now saves the new theme. A follow-up commit moved the write out of the effect into `toggleTheme`.
+- **Options considered:** Initial theme from storage vs system preference vs both (carried over from the theme step, where it was left as optional). Where to write: in the `useEffect` that sets `data-theme` vs only in the toggle handler.
+- **Decision & justification:** Write in `toggleTheme` — "in the effect, the theme would be written right on load". So the system preference isn't frozen into storage before the user has made a choice.
+- **Concepts explained:** —
+- **TODO:** —
+
+## 2026-12-28 — Unit testing strategy (Feature 8)
+
+- **Did:** Student added a shared `renderApp({ url, items })` helper (`src/test/helper.tsx`: Redux `Provider` with `makeStore(items)`, `ThemeProvider`, `MemoryRouter`), and `vitest.setup.ts` clears `localStorage` and stubs `matchMedia` before each test. Tests: cart actions, selectors and no-mutation through `makeStore` + `dispatch` (`cartSlice.test.ts`); `loadCart`/`saveCart` with broken JSON, unknown ids, invalid quantities and a failing storage (`cartStorage.test.ts`); toggling, system theme, saved theme over system, restore after remount, and the error without a provider (`ThemeContext.test.tsx`); product card buttons and totals, and the cart surviving navigation, through the whole app (`ProductCard.test.tsx`, `App.test.tsx`). 27 tests pass; coverage 98% statements, 97% branches (thresholds 80/50).
+- **Options considered:** Reducer as a plain function vs through a real store; one component in isolation vs the whole app; per-file providers vs a shared render helper; how to keep `localStorage` clean between tests. Reading: `docs/README.md` → Vitest / RTL links.
+- **Decision & justification:** Store through `makeStore` + `dispatch` — "this checks the real path: action → reducer → selector, together with the store setup". Cards through the whole app — "a click on a card must also change the total in the header, so both parts are needed".
+- **Concepts explained:** The last `cartStorage` test uses the module-level `store` singleton. The student explained the risk: a second test dispatching `add(1)` would get `{ 1: 2 }`, because the store is created once on import and lives in memory, and `localStorage.clear()` only clears storage, which the store read once at creation.
+- **TODO:** Optional: isolate the singleton test (e.g. a fresh module per test) if more tests use the app `store`.
+
+## 2026-12-28 — E2E scope and structure (Feature 9)
+
+- **Did:** Student replaced the example spec with `e2e/shop.spec.ts`: add to cart, change quantity and delete, cart across navigation and reload, theme toggle kept after reload. Locators are by role and accessible name; small helpers (`getCart`, `addBackpack`) live in the spec. Runs against `pnpm build && pnpm preview`; 4 tests pass headless. Products come from the bundled JSON, so there is no network to stub.
+- **Options considered:** Which journeys to cover; page-object helper vs inline helpers; how to keep specs isolated (`localStorage` starts clean); stubbing the API with `page.route` vs a real API (not needed with a local JSON). Reading: `docs/README.md` → Playwright links.
+- **Decision & justification:** Inline helpers — "a page object will be needed when there are more pages and files". Isolation — "Playwright gives each test a new browser context, like a clean incognito window; `localStorage` is empty there".
+- **Concepts explained:** —
+- **TODO:** Toggle label still changes ("Dark theme" / "Light theme"); specs find it by regex. Kept as is.
