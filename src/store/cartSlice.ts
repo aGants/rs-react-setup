@@ -32,7 +32,16 @@ const cartSlice = createSlice({
 });
 
 export const selectItemQuantity = (state: RootState, id: number) => state.cart.items[id] ?? 0;
+
+export const selectCartTotal = (state: RootState) =>
+  state.products.items.reduce(
+    (sum, product) => sum + product.price * selectItemQuantity(state, product.id),
+    0,
+  );
+
 export const selectCartCount = (state: RootState) =>
   Object.values(state.cart.items).reduce((sum, count) => sum + count, 0);
+
 export const { add, remove, setQuantity, clear } = cartSlice.actions;
+
 export default cartSlice.reducer;

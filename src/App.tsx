@@ -1,11 +1,13 @@
-import CartBadge from '@/components/CartBadge/CartBadge';
 import ProductList from '@/components/ProductList/ProductList';
+import CartFlyout from '@/components/CartFlyout/CartFlyout';
 
 export const App = () => {
   return (
     <main>
-      <h1>Mini-shop</h1>
-      <CartBadge />
+      <header className="site-header">
+        <h1>Mini-shop</h1>
+        <CartFlyout />
+      </header>
       <ProductList />
     </main>
   );
